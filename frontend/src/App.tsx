@@ -15,6 +15,7 @@ import Tips from "./pages/Tips";
 import Contact from "./pages/Contact";
 import Slogan from "./pages/Slogan";
 import NotFound from "./pages/NotFound";
+import Privacy from "./pages/Privacy";
 import { SiteSettingsProvider } from "./contexts/SiteSettingsContext";
 
 // Admin pages are loaded only when someone opens /admin, so normal visitors
@@ -63,6 +64,7 @@ const App = () => (
               <Route path="/tips" element={<Tips />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/slogan" element={<Slogan />} />
+              <Route path="/privacy" element={<Privacy />} />
 
               {/* Admin Routes */}
               <Route element={<Suspense fallback={<AdminLoading />}><AdminRoot /></Suspense>}>

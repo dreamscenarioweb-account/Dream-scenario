@@ -3,14 +3,17 @@ import { motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import SectionTitle from "@/components/SectionTitle";
 import { ScrollReveal, StaggerReveal, StaggerItem, fadeLeft, fadeRight } from "@/components/animations";
-import { Mail, Phone, MapPin, Instagram, Facebook, Youtube } from "lucide-react";
+import { Mail, Phone, MapPin, Instagram, Facebook, Youtube, MessageCircle } from "lucide-react";
 import hero3 from "@/assets/hero-3.jpg";
 import { useToast } from "@/hooks/use-toast";
 import { fetchPublicSettings, submitQuote } from "@/lib/publicApi";
+import { useSiteSettings } from "@/contexts/SiteSettingsContext";
+import { isRealUrl, mailtoHref, telHref, whatsappHref } from "@/lib/contactLinks";
 import { optimizedImage, optimizedSrcSet, imgFallback } from "@/lib/image";
 
 const Contact = () => {
   const { toast } = useToast();
+  const { getSetting } = useSiteSettings();
   const [form, setForm] = useState({
     name: "", email: "", phone: "", date: "", venue: "", message: "", service: "wedding",
   });
@@ -58,8 +61,12 @@ const Contact = () => {
   const contactEmail = settings.contact_email || "info@dreamscenariophotography.com";
   const contactPhone = settings.contact_phone || "+1 (555) 123-4567";
   const contactAddress = settings.address || "Worldwide Coverage";
-  const instagramUrl = settings.instagram_url || "#";
-  const facebookUrl = settings.facebook_url || "#";
+  const socialLinks = [
+    { url: getSetting("instagram_url"), label: "Instagram", Icon: Instagram },
+    { url: getSetting("facebook_url"), label: "Facebook", Icon: Facebook },
+    { url: getSetting("youtube_url"), label: "YouTube", Icon: Youtube },
+  ].filter((s) => isRealUrl(s.url));
+  const whatsappUrl = whatsappHref(settings.contact_phone);
   const heroImage = settings.hero_image_contact || hero3;
 
   return (
@@ -184,9 +191,10 @@ const Contact = () => {
                   <h3 className="font-display text-2xl mb-4">Contact Info</h3>
                   <div className="space-y-4">
                     {[
-                      { icon: Mail, label: "Email", value: contactEmail },
-                      { icon: Phone, label: "Phone", value: contactPhone },
-                      { icon: MapPin, label: "Location", value: contactAddress },
+                      { icon: Mail, label: "Email", value: contactEmail, href: mailtoHref(settings.contact_email) },
+                      { icon: Phone, label: "Phone", value: contactPhone, href: telHref(settings.contact_phone) },
+                      ...(whatsappUrl ? [{ icon: MessageCircle, label: "WhatsApp", value: "Chat with us on WhatsApp", href: whatsappUrl }] : []),
+                      { icon: MapPin, label: "Location", value: contactAddress, href: "" },
                     ].map((item) => (
                       <motion.div
                         key={item.label}
@@ -197,49 +205,44 @@ const Contact = () => {
                         <item.icon size={18} className="text-accent mt-0.5" />
                         <div>
                           <p className="font-body text-xs text-muted-foreground uppercase tracking-wider">{item.label}</p>
-                          <p className="font-body text-sm">{item.value}</p>
+                          {item.href ? (
+                            <a
+                              href={item.href}
+                              {...(item.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                              className="font-body text-sm hover:text-accent transition-colors"
+                            >
+                              {item.value}
+                            </a>
+                          ) : (
+                            <p className="font-body text-sm">{item.value}</p>
+                          )}
                         </div>
                       </motion.div>
                     ))}
                   </div>
                 </StaggerItem>
 
+                {socialLinks.length > 0 && (
                 <StaggerItem>
                   <h3 className="font-display text-2xl mb-4">Follow Us</h3>
                   <div className="flex gap-4">
-                    <motion.a
-                      href={instagramUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-muted-foreground hover:text-accent transition-colors"
-                      aria-label="Instagram"
-                      whileHover={{ scale: 1.3, rotate: 5 }}
-                      whileTap={{ scale: 0.9 }}
-                    >
-                      <Instagram size={22} />
-                    </motion.a>
-                    <motion.a
-                      href={facebookUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-muted-foreground hover:text-accent transition-colors"
-                      aria-label="Facebook"
-                      whileHover={{ scale: 1.3, rotate: 5 }}
-                      whileTap={{ scale: 0.9 }}
-                    >
-                      <Facebook size={22} />
-                    </motion.a>
-                    <motion.a
-                      href="#"
-                      className="text-muted-foreground hover:text-accent transition-colors"
-                      aria-label="YouTube"
-                      whileHover={{ scale: 1.3, rotate: 5 }}
-                      whileTap={{ scale: 0.9 }}
-                    >
-                      <Youtube size={22} />
-                    </motion.a>
+                    {socialLinks.map(({ url, label, Icon }) => (
+                      <motion.a
+                        key={label}
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-muted-foreground hover:text-accent transition-colors"
+                        aria-label={label}
+                        whileHover={{ scale: 1.3, rotate: 5 }}
+                        whileTap={{ scale: 0.9 }}
+                      >
+                        <Icon size={22} />
+                      </motion.a>
+                    ))}
                   </div>
                 </StaggerItem>
+                )}
 
                 <StaggerItem>
                   <div className="bg-section-alt p-6">

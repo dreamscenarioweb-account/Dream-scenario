@@ -22,6 +22,7 @@ const Settings = () => {
     address: "",
     instagram_url: "",
     facebook_url: "",
+    youtube_url: "",
     about_title: "",
     about_tagline: "",
     about_description: "",
@@ -356,6 +357,11 @@ const Settings = () => {
               <Label htmlFor="facebook_url" className={labelClass}>Facebook URL</Label>
               <Input id="facebook_url" placeholder="https://facebook.com/..." value={formData.facebook_url || ""} onChange={handleChange} className={inputClass} />
             </div>
+            <div className="space-y-2.5">
+              <Label htmlFor="youtube_url" className={labelClass}>YouTube URL</Label>
+              <Input id="youtube_url" placeholder="https://youtube.com/..." value={formData.youtube_url || ""} onChange={handleChange} className={inputClass} />
+            </div>
+            <p className="text-xs text-muted-foreground">Leave a link empty to hide that icon on the website.</p>
           </div>
 
           <div className="pt-6 border-t border-[hsl(215,20%,90%)]">
