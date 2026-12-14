@@ -51,7 +51,7 @@ const Services = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
         >
-          <h1 className="font-display text-5xl md:text-7xl text-white drop-shadow-xl tracking-wide">Our Services</h1>
+          <h1 className="font-display text-5xl md:text-7xl text-white drop-shadow-xl tracking-wide uppercase">Our Services</h1>
           <p className="font-body text-sm md:text-base text-white/90 tracking-[0.3em] uppercase mt-6">CAPTURING LIFE'S BEAUTIFUL MOMENTS</p>
         </motion.div>
       </section>

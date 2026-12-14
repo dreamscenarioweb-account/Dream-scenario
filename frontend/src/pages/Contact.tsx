@@ -84,7 +84,7 @@ const Contact = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
         >
-          <h1 className="font-display text-5xl md:text-7xl text-white drop-shadow-xl tracking-wide">Contact Us</h1>
+          <h1 className="font-display text-5xl md:text-7xl text-white drop-shadow-xl tracking-wide uppercase">Contact Us</h1>
           <p className="font-body text-sm md:text-base text-white/90 tracking-[0.3em] uppercase mt-6">LET'S PLAN YOUR SPECIAL DAY</p>
         </motion.div>
       </section>
