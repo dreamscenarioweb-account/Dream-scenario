@@ -51,8 +51,23 @@ const Services = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
         >
-          <h1 className="font-display text-5xl md:text-7xl text-white drop-shadow-xl tracking-wide">Our Services</h1>
-          <p className="font-body text-sm md:text-base text-white/90 tracking-[0.3em] uppercase mt-6">CAPTURING LIFE'S BEAUTIFUL MOMENTS</p>
+          {/* Title gently settles into place, then the tagline rises */}
+          <motion.h1
+            className="font-display text-5xl md:text-7xl text-white drop-shadow-xl tracking-wide uppercase"
+            initial={{ opacity: 0, y: 24, scale: 1.06 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 1.6, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          >
+            Our Services
+          </motion.h1>
+          <motion.p
+            className="font-body text-sm md:text-base text-white/90 tracking-[0.3em] uppercase mt-6"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay: 1.1, ease: "easeOut" }}
+          >
+            CAPTURING LIFE'S BEAUTIFUL MOMENTS
+          </motion.p>
         </motion.div>
       </section>
 
@@ -73,9 +88,22 @@ const Services = () => {
                 <StaggerItem key={service.id || service.title}>
                   <HoverCard className="text-center flex flex-col items-center h-full max-w-sm mx-auto transition-transform duration-500 hover:scale-[1.02]">
                     {/* Circle Icon Container */}
-                    <div className="w-24 h-24 bg-[hsl(206,21%,63%)] hover:bg-[hsl(206,21%,58%)] rounded-full flex items-center justify-center mb-6 text-white shadow-md transition-colors duration-500">
-                      <ServiceIcon name={service.icon_name} className="w-16 h-16" strokeWidth={0.5} size={64} />
-                    </div>
+                    {/* Icon circle pops in when scrolled into view; icon sways on hover */}
+                    <motion.div
+                      className="w-24 h-24 bg-[hsl(206,21%,63%)] hover:bg-[hsl(206,21%,58%)] rounded-full flex items-center justify-center mb-6 text-white shadow-md transition-colors duration-500"
+                      initial={{ scale: 0.6, opacity: 0, rotate: -20 }}
+                      whileInView={{ scale: 1, opacity: 1, rotate: 0 }}
+                      viewport={{ once: true, margin: "-60px" }}
+                      transition={{ type: "spring", stiffness: 160, damping: 14, delay: 0.15 }}
+                    >
+                      <motion.span
+                        className="inline-flex"
+                        whileHover={{ rotate: [0, -10, 10, -6, 0] }}
+                        transition={{ duration: 0.8 }}
+                      >
+                        <ServiceIcon name={service.icon_name} className="w-16 h-16" strokeWidth={0.5} size={64} />
+                      </motion.span>
+                    </motion.div>
 
                     <h3 className="font-display text-lg tracking-[0.2em] uppercase text-primary mb-3">
                       {service.title}
