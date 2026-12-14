@@ -2,15 +2,27 @@ import { Link } from "react-router-dom";
 import { Instagram, Facebook, Youtube, Mail, Phone, MapPin } from "lucide-react";
 import { ScrollReveal, StaggerReveal, StaggerItem } from "./animations";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
+import { isRealUrl, mailtoHref, telHref } from "@/lib/contactLinks";
 
 const Footer = () => {
-  const { getSetting } = useSiteSettings();
+  const { settings, getSetting } = useSiteSettings();
   const siteName = getSetting("site_name");
   const contactEmail = getSetting("contact_email");
   const contactPhone = getSetting("contact_phone");
   const address = getSetting("address");
   const instagramUrl = getSetting("instagram_url");
   const facebookUrl = getSetting("facebook_url");
+  const youtubeUrl = getSetting("youtube_url");
+  const socialLinks = [
+    { url: instagramUrl, label: "Instagram", Icon: Instagram },
+    { url: facebookUrl, label: "Facebook", Icon: Facebook },
+    { url: youtubeUrl, label: "YouTube", Icon: Youtube },
+  ].filter((s) => isRealUrl(s.url));
+  const contactItems = [
+    { key: "email", Icon: Mail, value: contactEmail, href: mailtoHref(settings.contact_email) },
+    { key: "phone", Icon: Phone, value: contactPhone, href: telHref(settings.contact_phone) },
+    { key: "address", Icon: MapPin, value: address, href: "" },
+  ];
 
   return (
     <footer className="bg-[#232323] text-white/90">
@@ -24,17 +36,15 @@ const Footer = () => {
             <p className="font-body text-sm leading-relaxed opacity-70">
               Light, airy, and beautifully ethereal. Capturing your love story with artistry and passion.
             </p>
-            <div className="flex gap-4 mt-8">
-              <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="opacity-70 hover:opacity-100 hover:text-white transition-all duration-300" aria-label="Instagram">
-                <Instagram size={24} />
-              </a>
-              <a href={facebookUrl} target="_blank" rel="noopener noreferrer" className="opacity-70 hover:opacity-100 hover:text-white transition-all duration-300" aria-label="Facebook">
-                <Facebook size={24} />
-              </a>
-              <a href="#" className="opacity-70 hover:opacity-100 hover:text-white transition-all duration-300" aria-label="YouTube">
-                <Youtube size={24} />
-              </a>
-            </div>
+            {socialLinks.length > 0 && (
+              <div className="flex gap-4 mt-8">
+                {socialLinks.map(({ url, label, Icon }) => (
+                  <a key={label} href={url} target="_blank" rel="noopener noreferrer" className="opacity-70 hover:opacity-100 hover:text-white transition-all duration-300" aria-label={label}>
+                    <Icon size={24} />
+                  </a>
+                ))}
+              </div>
+            )}
           </StaggerItem>
 
           {/* Quick Links */}
@@ -64,18 +74,16 @@ const Footer = () => {
           <StaggerItem>
             <h4 className="font-display text-xl mb-4">Get in Touch</h4>
             <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-3">
-                <Mail size={16} className="opacity-70" />
-                <span className="font-body text-sm opacity-70">{contactEmail}</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <Phone size={16} className="opacity-70" />
-                <span className="font-body text-sm opacity-70">{contactPhone}</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <MapPin size={16} className="opacity-70" />
-                <span className="font-body text-sm opacity-70">{address}</span>
-              </div>
+              {contactItems.map(({ key, Icon, value, href }) => (
+                <div key={key} className="flex items-center gap-3">
+                  <Icon size={16} className="opacity-70" />
+                  {href ? (
+                    <a href={href} className="font-body text-sm opacity-70 hover:opacity-100 transition-opacity">{value}</a>
+                  ) : (
+                    <span className="font-body text-sm opacity-70">{value}</span>
+                  )}
+                </div>
+              ))}
             </div>
           </StaggerItem>
         </StaggerReveal>
@@ -83,7 +91,9 @@ const Footer = () => {
         <ScrollReveal delay={0.3}>
           <div className="border-t border-white/10 mt-12 pt-8 text-center">
             <p className="font-body text-xs opacity-50">
-              Copyright {new Date().getFullYear()} {siteName}. All rights reserved.
+              &copy; {new Date().getFullYear()} {siteName}. All rights reserved.
+              <span className="mx-2">·</span>
+              <Link to="/privacy" className="hover:opacity-100 underline-offset-4 hover:underline">Privacy Policy</Link>
             </p>
           </div>
         </ScrollReveal>

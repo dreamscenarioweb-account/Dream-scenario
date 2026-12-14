@@ -129,9 +129,6 @@ const Tips = () => {
                         </div>
                         <h3 className="font-display text-2xl md:text-3xl mb-4 group-hover:text-accent transition-colors duration-300">{post.title}</h3>
                         <p className="font-body text-sm md:text-base text-muted-foreground leading-loose mb-6 font-light flex-grow">{post.excerpt}</p>
-                        <div className="mt-auto">
-                          <span className="font-body text-xs uppercase tracking-widest text-[hsl(215,15%,50%)] group-hover:text-accent transition-colors pb-1 border-b border-transparent group-hover:border-accent inline-block">Read More</span>
-                        </div>
                       </div>
                     </article>
                   </HoverCard>
