@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import SectionTitle from "@/components/SectionTitle";
@@ -6,29 +6,18 @@ import { ScrollReveal, StaggerReveal, StaggerItem, fadeLeft, fadeRight } from "@
 import { Mail, Phone, MapPin, Instagram, Facebook, Youtube, MessageCircle } from "lucide-react";
 import hero3 from "@/assets/hero-3.jpg";
 import { useToast } from "@/hooks/use-toast";
-import { fetchPublicSettings, submitQuote } from "@/lib/publicApi";
+import { submitQuote } from "@/lib/publicApi";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { isRealUrl, mailtoHref, telHref, whatsappHref } from "@/lib/contactLinks";
 import { optimizedImage, optimizedSrcSet, imgFallback } from "@/lib/image";
 
 const Contact = () => {
   const { toast } = useToast();
-  const { getSetting } = useSiteSettings();
+  const { settings, getSetting } = useSiteSettings();
   const [form, setForm] = useState({
     name: "", email: "", phone: "", date: "", venue: "", message: "", service: "wedding",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [settings, setSettings] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    fetchPublicSettings()
-      .then((res) => {
-        if (res.data && typeof res.data === "object") {
-          setSettings(res.data);
-        }
-      })
-      .catch(() => {});
-  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

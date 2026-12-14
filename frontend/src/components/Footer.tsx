@@ -5,7 +5,7 @@ import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { isRealUrl, mailtoHref, telHref } from "@/lib/contactLinks";
 
 const Footer = () => {
-  const { getSetting } = useSiteSettings();
+  const { settings, getSetting } = useSiteSettings();
   const siteName = getSetting("site_name");
   const contactEmail = getSetting("contact_email");
   const contactPhone = getSetting("contact_phone");
@@ -19,8 +19,8 @@ const Footer = () => {
     { url: youtubeUrl, label: "YouTube", Icon: Youtube },
   ].filter((s) => isRealUrl(s.url));
   const contactItems = [
-    { key: "email", Icon: Mail, value: contactEmail, href: mailtoHref(contactEmail) },
-    { key: "phone", Icon: Phone, value: contactPhone, href: telHref(contactPhone) },
+    { key: "email", Icon: Mail, value: contactEmail, href: mailtoHref(settings.contact_email) },
+    { key: "phone", Icon: Phone, value: contactPhone, href: telHref(settings.contact_phone) },
     { key: "address", Icon: MapPin, value: address, href: "" },
   ];
 

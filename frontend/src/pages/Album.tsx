@@ -81,6 +81,7 @@ const Album = () => {
   const [album, setAlbum] = useState<(Album & { photos?: Photo[] }) | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -88,14 +89,18 @@ const Album = () => {
     let cancelled = false;
     setLoading(true);
     setError(false);
+    setNotFound(false);
     fetchPublicAlbumBySlug(id)
       .then((res) => {
         if (cancelled) return;
         setAlbum(res.data);
         setLoading(false);
       })
-      .catch(() => {
+      .catch((err) => {
         if (cancelled) return;
+        // Only a real "not found" answer should tell search engines to skip the page,
+        // not a temporary error while the server wakes up.
+        setNotFound(err?.response?.status === 404);
         setError(true);
         setLoading(false);
       });
@@ -115,11 +120,11 @@ const Album = () => {
   }
 
   if (error || !album) {
-    return <NotFound />;
+    return <NotFound noindex={notFound} />;
   }
 
   return (
-    <Layout>
+    <Layout title={album.title}>
       {/* Hero */}
       <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
         <motion.img

@@ -21,7 +21,7 @@ const Privacy = () => {
       heading: "What we collect",
       body: [
         "When you send us an enquiry through the contact form, we collect the details you choose to give us: your name, email address, phone number, wedding date, venue, the service you are interested in and your message.",
-        "Like most websites, our hosting providers may also record basic technical information such as your browser type and the pages you visit, to keep the site secure and working well. We do not use advertising trackers.",
+        "Like most websites, our hosting providers may also record basic technical information such as your browser type and the pages you visit, to keep the site secure and working well. The site uses Google Fonts, which receives your IP address to deliver the fonts, and Vercel Speed Insights, which collects anonymous page-speed data without cookies. We do not use advertising trackers.",
       ],
     },
     {

@@ -2,18 +2,19 @@ import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Layout from "@/components/Layout";
 
-const NotFound = () => {
+const NotFound = ({ noindex = true }: { noindex?: boolean }) => {
   const location = useLocation();
 
   useEffect(() => {
     console.error("404 Error: User attempted to access non-existent route:", location.pathname);
+    if (!noindex) return;
     // Tell search engines not to list this page.
     const meta = document.createElement("meta");
     meta.name = "robots";
     meta.content = "noindex";
     document.head.appendChild(meta);
     return () => meta.remove();
-  }, [location.pathname]);
+  }, [location.pathname, noindex]);
 
   return (
     <Layout title="Page Not Found">
