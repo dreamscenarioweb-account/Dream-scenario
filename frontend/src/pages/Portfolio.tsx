@@ -9,6 +9,7 @@ import { fetchPublicAlbums, fetchPublicCategories } from "@/lib/publicApi";
 import type { Album, AlbumCategory } from "@/types";
 import hero4 from "@/assets/hero-4.jpg";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
+import { optimizedImage, optimizedSrcSet, imgFallback } from "@/lib/image";
 
 
 const Portfolio = () => {
@@ -49,7 +50,10 @@ const Portfolio = () => {
       {/* Hero */}
       <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
         <motion.img
-          src={heroImage}
+          src={optimizedImage(heroImage, 1920)}
+          srcSet={optimizedSrcSet(heroImage, [828, 1080, 1920])}
+          sizes="100vw"
+          onError={imgFallback(heroImage)}
           alt="Portfolio"
           className="absolute inset-0 w-full h-full object-cover origin-center"
           width={1920}
@@ -123,7 +127,8 @@ const Portfolio = () => {
                     >
                       <Link to={`/portfolio/${item.slug || item.id}`} className="block w-full h-full">
                         <motion.img
-                          src={item.cover_image_url}
+                          src={optimizedImage(item.cover_image_url, 828)}
+                          onError={imgFallback(item.cover_image_url)}
                           alt={item.title}
                           loading="lazy"
                           width={800}

@@ -7,6 +7,7 @@ import SectionTitle from "@/components/SectionTitle";
 import { StaggerReveal, StaggerItem, HoverCard } from "@/components/animations";
 import { fetchPublicBlogPosts } from "@/lib/publicApi";
 import type { BlogPost } from "@/types";
+import { optimizedImage, imgFallback } from "@/lib/image";
 
 const DEFAULTS = { content: "", is_active: true, created_at: "", display_order: 0 };
 
@@ -113,7 +114,8 @@ const Tips = () => {
                       {post.cover_image_url && (
                         <div className="aspect-[16/9] w-full overflow-hidden">
                           <img
-                            src={post.cover_image_url}
+                            src={optimizedImage(post.cover_image_url, 828)}
+                            onError={imgFallback(post.cover_image_url)}
                             alt={post.title}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                           />

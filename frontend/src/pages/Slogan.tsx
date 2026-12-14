@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import Layout from "@/components/Layout";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import hero1 from "@/assets/hero-1.jpg";
+import { optimizedImage, optimizedSrcSet, imgFallback } from "@/lib/image";
 
 const Slogan = () => {
   const { getSetting } = useSiteSettings();
@@ -16,7 +17,10 @@ const Slogan = () => {
       {/* Hero Banner */}
       <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
         <motion.img
-          src={imageUrl}
+          src={optimizedImage(imageUrl, 1920)}
+          srcSet={optimizedSrcSet(imageUrl, [828, 1080, 1920])}
+          sizes="100vw"
+          onError={imgFallback(imageUrl)}
           alt={title}
           className="absolute inset-0 w-full h-full object-cover origin-center"
           width={1920}

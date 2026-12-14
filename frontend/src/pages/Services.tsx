@@ -2,28 +2,16 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Loader2 } from "lucide-react";
-import * as LucideIcons from "lucide-react";
 import Layout from "@/components/Layout";
 import SectionTitle from "@/components/SectionTitle";
 import { ScrollReveal, StaggerReveal, StaggerItem, HoverCard } from "@/components/animations";
 import { fetchPublicServices } from "@/lib/publicApi";
-import { customIconsMap } from "@/components/CustomIcons";
+import ServiceIcon from "@/components/ServiceIcon";
 import type { Service } from "@/types";
 import hero2 from "@/assets/hero-2.jpg";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
+import { optimizedImage, optimizedSrcSet, imgFallback } from "@/lib/image";
 
-
-const DynamicIcon = ({ name, className, strokeWidth = 2, size = 32 }: { name: string; className?: string; strokeWidth?: number; size?: number }) => {
-  const CustomIconComponent = customIconsMap[name];
-  if (CustomIconComponent) {
-    return <CustomIconComponent className={className} size={size} strokeWidth={strokeWidth} />;
-  }
-  const IconComponent = (LucideIcons as any)[name];
-  if (!IconComponent) {
-    return <LucideIcons.Briefcase className={className} strokeWidth={strokeWidth} size={size} />;
-  }
-  return <IconComponent className={className} strokeWidth={strokeWidth} size={size} />;
-};
 
 const Services = () => {
   const [servicesList, setServicesList] = useState<Service[]>([]);
@@ -46,7 +34,10 @@ const Services = () => {
       {/* Hero */}
       <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
         <motion.img
-          src={heroImage}
+          src={optimizedImage(heroImage, 1920)}
+          srcSet={optimizedSrcSet(heroImage, [828, 1080, 1920])}
+          sizes="100vw"
+          onError={imgFallback(heroImage)}
           alt="Services"
           className="absolute inset-0 w-full h-full object-cover origin-center"
           width={1920}
@@ -78,12 +69,12 @@ const Services = () => {
             <p className="text-center text-muted-foreground py-16 font-body">Services coming soon. Check back later!</p>
           ) : (
             <StaggerReveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-16 mt-16">
-              {servicesList.sort((a, b) => a.display_order - b.display_order).map((service: Service, i: number) => (
+              {[...servicesList].sort((a, b) => a.display_order - b.display_order).map((service: Service, i: number) => (
                 <StaggerItem key={service.id || service.title}>
                   <HoverCard className="text-center flex flex-col items-center h-full max-w-sm mx-auto transition-transform duration-500 hover:scale-[1.02]">
                     {/* Circle Icon Container */}
                     <div className="w-24 h-24 bg-[hsl(206,21%,63%)] hover:bg-[hsl(206,21%,58%)] rounded-full flex items-center justify-center mb-6 text-white shadow-md transition-colors duration-500">
-                      <DynamicIcon name={service.icon_name} className="w-16 h-16" strokeWidth={0.5} size={64} />
+                      <ServiceIcon name={service.icon_name} className="w-16 h-16" strokeWidth={0.5} size={64} />
                     </div>
 
                     <h3 className="font-display text-lg tracking-[0.2em] uppercase text-primary mb-3">

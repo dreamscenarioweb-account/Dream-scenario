@@ -1,4 +1,12 @@
-import api from "./api";
+import axios from "axios";
+
+// Public pages don't need a login token, so they use a plain client.
+// This keeps the Firebase login code out of the files normal visitors download.
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8082";
+const api = axios.create({
+  baseURL: `${API_BASE_URL}/api`,
+  headers: { "Content-Type": "application/json" },
+});
 
 type ApiData = Record<string, unknown>;
 

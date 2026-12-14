@@ -4,6 +4,7 @@ import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import defaultLogo from "@/assets/logo.png";
+import { optimizedImage, imgFallback } from "@/lib/image";
 
 const navLinks = [
   { label: "Home", path: "/" },
@@ -70,6 +71,10 @@ const Header = () => {
     } else {
       document.body.style.overflow = "unset";
     }
+    // Unlock scrolling if the header goes away while the mobile menu is open.
+    return () => {
+      document.body.style.overflow = "unset";
+    };
   }, [mobileOpen]);
 
   return (
@@ -84,7 +89,8 @@ const Header = () => {
           <Link to="/" className="font-display text-2xl md:text-3xl font-light text-foreground z-50 flex items-center">
             {logoEnabled ? (
               <img 
-                src={logoUrl || defaultLogo} 
+                src={optimizedImage(logoUrl || defaultLogo, 640)}
+                onError={imgFallback(logoUrl || defaultLogo)}
                 alt={siteName} 
                 className={`w-auto transition-all duration-500 ${isScrolled ? "h-8 md:h-9" : "h-10 md:h-12"}`}
               />
@@ -164,7 +170,8 @@ const Header = () => {
               >
                 {logoEnabled ? (
                   <img 
-                    src={logoUrl || defaultLogo} 
+                    src={optimizedImage(logoUrl || defaultLogo, 640)}
+                    onError={imgFallback(logoUrl || defaultLogo)}
                     alt={siteName} 
                     className="h-8 w-auto object-contain"
                   />

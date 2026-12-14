@@ -7,6 +7,7 @@ import { Mail, Phone, MapPin, Instagram, Facebook, Youtube } from "lucide-react"
 import hero3 from "@/assets/hero-3.jpg";
 import { useToast } from "@/hooks/use-toast";
 import { fetchPublicSettings, submitQuote } from "@/lib/publicApi";
+import { optimizedImage, optimizedSrcSet, imgFallback } from "@/lib/image";
 
 const Contact = () => {
   const { toast } = useToast();
@@ -66,7 +67,10 @@ const Contact = () => {
       {/* Hero */}
       <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
         <motion.img
-          src={heroImage}
+          src={optimizedImage(heroImage, 1920)}
+          srcSet={optimizedSrcSet(heroImage, [828, 1080, 1920])}
+          sizes="100vw"
+          onError={imgFallback(heroImage)}
           alt="Contact"
           className="absolute inset-0 w-full h-full object-cover origin-center"
           width={1920}

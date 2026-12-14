@@ -9,6 +9,7 @@ import { fetchPublicTeamMembers, fetchPublicSettings } from "@/lib/publicApi";
 import type { TeamMember } from "@/types";
 import hero1 from "@/assets/hero-1.jpg";
 import { Camera, Heart, Award, Globe } from "lucide-react";
+import { optimizedImage, optimizedSrcSet, imgFallback } from "@/lib/image";
 
 const About = () => {
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
@@ -50,7 +51,10 @@ const About = () => {
       {/* Hero */}
       <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
         <motion.img
-          src={heroImage}
+          src={optimizedImage(heroImage, 1920)}
+          srcSet={optimizedSrcSet(heroImage, [828, 1080, 1920])}
+          sizes="100vw"
+          onError={imgFallback(heroImage)}
           alt="About Us"
           className="absolute inset-0 w-full h-full object-cover origin-center"
           width={1920}
@@ -90,7 +94,7 @@ const About = () => {
           </ScrollReveal>
           <ScrollReveal variants={fadeRight} delay={0.2}>
             {aboutImageUrl ? (
-              <img src={aboutImageUrl} alt="About us" className="w-full h-[500px] object-cover" />
+              <img src={optimizedImage(aboutImageUrl, 1200)} onError={imgFallback(aboutImageUrl)} alt="About us" loading="lazy" decoding="async" className="w-full h-[500px] object-cover" />
             ) : (
               <div className="h-[500px] bg-[hsl(220,20%,92%)] flex items-center justify-center">
                 <p className="font-body text-sm text-muted-foreground">Add about photo from admin settings</p>
@@ -128,7 +132,8 @@ const About = () => {
                   <div className="text-center">
                     <div className="overflow-hidden mb-4">
                       <motion.img
-                        src={member.image_url}
+                        src={optimizedImage(member.image_url, 828)}
+                        onError={imgFallback(member.image_url)}
                         alt={member.name}
                         loading="lazy"
                         className="w-full h-72 object-cover"

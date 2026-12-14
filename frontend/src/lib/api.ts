@@ -10,7 +10,7 @@ const api = axios.create({
 
 // Attach Firebase ID token to every request if user is logged in
 api.interceptors.request.use(async (config) => {
-  const user = auth.currentUser;
+  const user = auth?.currentUser;
   if (user) {
     try {
       const token = await user.getIdToken();
@@ -27,7 +27,7 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      auth.signOut().then(() => {
+      Promise.resolve(auth?.signOut()).then(() => {
         if (window.location.pathname.startsWith("/admin") && !window.location.pathname.includes("/login")) {
           window.location.href = "/admin/login";
         }

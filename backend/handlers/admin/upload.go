@@ -111,6 +111,8 @@ func (h *UploadHandler) UploadImage(c *gin.Context) {
 	obj := h.bucket.Object(filename)
 	writer := obj.NewWriter(ctx)
 	writer.ContentType = "image/jpeg"
+	// Every upload gets a new unique file name, so browsers may keep it for a year.
+	writer.CacheControl = "public, max-age=31536000, immutable"
 	writer.Metadata = map[string]string{
 		"firebaseStorageDownloadTokens": downloadToken,
 	}

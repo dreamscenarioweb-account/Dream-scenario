@@ -2,28 +2,16 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Loader2 } from "lucide-react";
-import * as LucideIcons from "lucide-react";
 import Layout from "@/components/Layout";
 import HeroSlider from "@/components/HeroSlider";
 import SectionTitle from "@/components/SectionTitle";
 import { ScrollReveal, StaggerReveal, StaggerItem, HoverCard } from "@/components/animations";
 import { fetchPublicServices, fetchPublicAlbums, fetchPublicTestimonials, fetchPublicBlogPosts, fetchPublicShowcase } from "@/lib/publicApi";
-import { customIconsMap } from "@/components/CustomIcons";
+import ServiceIcon from "@/components/ServiceIcon";
 import type { Service, Album, Testimonial, BlogPost, ShowcaseItem } from "@/types";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import hero3 from "@/assets/hero-3.jpg";
-
-const DynamicIcon = ({ name, className, strokeWidth = 2, size = 32 }: { name: string; className?: string; strokeWidth?: number; size?: number }) => {
-  const CustomIconComponent = customIconsMap[name];
-  if (CustomIconComponent) {
-    return <CustomIconComponent className={className} size={size} strokeWidth={strokeWidth} />;
-  }
-  const IconComponent = (LucideIcons as any)[name];
-  if (!IconComponent) {
-    return <LucideIcons.Briefcase className={className} strokeWidth={strokeWidth} size={size} />;
-  }
-  return <IconComponent className={className} strokeWidth={strokeWidth} size={size} />;
-};
+import { optimizedImage, imgFallback } from "@/lib/image";
 
 const Index = () => {
   const { getSetting } = useSiteSettings();
@@ -75,12 +63,12 @@ const Index = () => {
               titleClassName="uppercase !text-2xl md:!text-4xl"
             />
             <StaggerReveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-16 mt-12">
-              {services.sort((a, b) => a.display_order - b.display_order).slice(0, 3).map((s: Service) => (
+              {[...services].sort((a, b) => a.display_order - b.display_order).slice(0, 3).map((s: Service) => (
                 <StaggerItem key={s.id || s.title}>
                   <HoverCard className="text-center flex flex-col items-center h-full max-w-sm mx-auto transition-transform duration-500 hover:scale-[1.02]">
                     {/* Circle Icon Container */}
                     <div className="w-24 h-24 bg-[hsl(206,21%,63%)] hover:bg-[hsl(206,21%,58%)] rounded-full flex items-center justify-center mb-6 text-white shadow-md transition-colors duration-500">
-                      <DynamicIcon name={s.icon_name} className="w-16 h-16" strokeWidth={0.5} size={64} />
+                      <ServiceIcon name={s.icon_name} className="w-16 h-16" strokeWidth={0.5} size={64} />
                     </div>
 
                     <h3 className="font-display text-lg tracking-[0.2em] uppercase text-primary mb-3">
@@ -117,7 +105,8 @@ const Index = () => {
               <ScrollReveal className="w-full">
                 <div className="overflow-hidden rounded-sm shadow-xl">
                   <motion.img
-                    src={sloganImageUrl || hero3}
+                    src={optimizedImage(sloganImageUrl || hero3, 1080)}
+                    onError={imgFallback(sloganImageUrl || hero3)}
                     alt={sloganTitle}
                     className="w-full h-auto object-contain z-10"
                     whileHover={{ scale: 1.05 }}
@@ -168,7 +157,8 @@ const Index = () => {
                 <div key={`${item.id}-${index}`} className="showcase-item">
                   <div className="showcase-image-wrap group">
                     <img
-                      src={item.image_url}
+                      src={optimizedImage(item.image_url, 828)}
+                      onError={imgFallback(item.image_url)}
                       alt={item.title}
                       width={340}
                       height={453}
@@ -206,7 +196,8 @@ const Index = () => {
                 <StaggerItem key={a.id || a.title} className="group relative overflow-hidden block rounded-sm shadow-sm">
                   <Link to={a.slug ? `/portfolio/${a.slug}` : "/portfolio"} className="block w-full h-full">
                     <motion.img
-                      src={a.cover_image_url}
+                      src={optimizedImage(a.cover_image_url, 828)}
+                      onError={imgFallback(a.cover_image_url)}
                       alt={a.title}
                       loading="lazy"
                       width={800}
@@ -256,7 +247,8 @@ const Index = () => {
                     {t.image_url && (
                       <div className="mb-6">
                         <img 
-                          src={t.image_url} 
+                          src={optimizedImage(t.image_url, 256)}
+                          onError={imgFallback(t.image_url)}
                           alt={t.couple} 
                           className="w-24 h-24 rounded-full object-cover border-2 border-white/20 shadow-lg mx-auto"
                         />
