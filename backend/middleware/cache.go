@@ -18,7 +18,13 @@ type PublicCache struct {
 	ttl     time.Duration
 	mu      sync.RWMutex
 	entries map[string]cacheEntry
+	// gen goes up on every Clear, so an answer that was being prepared while
+	// an admin saved a change is not stored as if it were fresh.
+	gen uint64
 }
+
+// maxEntries caps memory use; public pages only need a few dozen entries.
+const maxEntries = 200
 
 type cacheEntry struct {
 	status      int
@@ -34,6 +40,7 @@ func NewPublicCache(ttl time.Duration) *PublicCache {
 func (pc *PublicCache) Clear() {
 	pc.mu.Lock()
 	pc.entries = map[string]cacheEntry{}
+	pc.gen++
 	pc.mu.Unlock()
 }
 
@@ -65,10 +72,13 @@ func (pc *PublicCache) Handler() gin.HandlerFunc {
 			c.Next()
 			return
 		}
-		key := c.Request.URL.RequestURI()
+		// Key on the path only: public endpoints ignore query strings, and this
+		// stops "?random=123" requests from filling memory.
+		key := c.Request.URL.Path
 
 		pc.mu.RLock()
 		e, ok := pc.entries[key]
+		startGen := pc.gen
 		pc.mu.RUnlock()
 		if ok && time.Now().Before(e.expires) {
 			c.Header("X-Cache", "HIT")
@@ -83,13 +93,19 @@ func (pc *PublicCache) Handler() gin.HandlerFunc {
 
 		if cw.Status() == http.StatusOK {
 			pc.mu.Lock()
+			defer pc.mu.Unlock()
+			if pc.gen != startGen {
+				return // an admin change happened meanwhile; don't keep old data
+			}
+			if len(pc.entries) >= maxEntries {
+				pc.entries = map[string]cacheEntry{}
+			}
 			pc.entries[key] = cacheEntry{
 				status:      http.StatusOK,
 				contentType: cw.Header().Get("Content-Type"),
 				body:        cw.buf.Bytes(),
 				expires:     time.Now().Add(pc.ttl),
 			}
-			pc.mu.Unlock()
 		}
 	}
 }

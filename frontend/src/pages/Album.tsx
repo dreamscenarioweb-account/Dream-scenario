@@ -25,19 +25,23 @@ const JustifiedImage = ({
 
   useEffect(() => {
     const img = new Image();
-    img.src = src;
-    if (img.complete) {
+    img.onload = () => {
       if (img.naturalWidth && img.naturalHeight) {
         setRatio(img.naturalWidth / img.naturalHeight);
       }
-    } else {
-      img.onload = () => {
-        if (img.naturalWidth && img.naturalHeight) {
-          setRatio(img.naturalWidth / img.naturalHeight);
-        }
-      };
-    }
-  }, [src]);
+    };
+    // If the resized copy can't be loaded, measure the original instead so
+    // the grid keeps each photo's real shape.
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = photo.url;
+    };
+    img.src = src;
+    return () => {
+      img.onload = null;
+      img.onerror = null;
+    };
+  }, [src, photo.url]);
 
   return (
     <motion.div
@@ -214,8 +218,7 @@ const Album = () => {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               transition={{ duration: 0.4, ease: "easeOut" }}
-              src={optimizedImage(album.photos[lightbox].url, 2048)}
-              onError={imgFallback(album.photos[lightbox].url)}
+              src={album.photos[lightbox].url}
               alt={album.photos[lightbox].alt_text || `${album.title} - Full Size`}
               className="max-w-full max-h-[90vh] object-contain shadow-2xl"
               onClick={(e) => e.stopPropagation()}

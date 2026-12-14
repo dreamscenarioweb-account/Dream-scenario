@@ -12,17 +12,22 @@ type ApiData = Record<string, unknown>;
 
 // ── Fast start while the server wakes up ─────────────────────────────────────
 // The free server sleeps when nobody visits and takes up to a minute to wake.
-// Every successful answer is saved in the browser. If the server hasn't
-// answered within WAIT_MS, the page uses the saved copy so it opens right
-// away; the fresh answer is still saved for the next visit. When the server is
-// awake (the normal case) visitors always get fresh data.
+// Every successful answer is saved in the browser. The saved copy is used only
+// when the server is slow (no answer within WAIT_MS) or can't be reached at
+// all; any real answer from the server, including "not found", always wins.
+// Saved copies older than MAX_AGE_MS are ignored. When the server is awake
+// (the normal case) visitors always get fresh data.
 const CACHE_PREFIX = "public-api-cache:";
 const WAIT_MS = 1500;
+const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 const readCache = (path: string): unknown => {
   try {
     const raw = window.localStorage.getItem(CACHE_PREFIX + path);
-    return raw ? JSON.parse(raw) : undefined;
+    if (!raw) return undefined;
+    const saved = JSON.parse(raw) as { t?: number; data?: unknown };
+    if (!saved || typeof saved.t !== "number" || Date.now() - saved.t > MAX_AGE_MS) return undefined;
+    return saved.data;
   } catch {
     return undefined;
   }
@@ -30,22 +35,40 @@ const readCache = (path: string): unknown => {
 
 const writeCache = (path: string, data: unknown) => {
   try {
-    window.localStorage.setItem(CACHE_PREFIX + path, JSON.stringify(data));
+    window.localStorage.setItem(CACHE_PREFIX + path, JSON.stringify({ t: Date.now(), data }));
   } catch {
     // Storage full or blocked (private mode): just skip saving.
   }
 };
 
+const dropCache = (path: string) => {
+  try {
+    window.localStorage.removeItem(CACHE_PREFIX + path);
+  } catch {
+    // ignore
+  }
+};
+
+// True when the server never answered (asleep, offline, timed out).
+const isNoAnswer = (err: unknown) => axios.isAxiosError(err) && !err.response;
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- same loose typing as axios had before
 const getWithFallback = <T = any>(path: string): Promise<{ data: T }> => {
-  const fresh = api.get<T>(path).then((res) => {
-    writeCache(path, res.data);
-    return { data: res.data };
-  });
+  const fresh = api.get<T>(path).then(
+    (res) => {
+      writeCache(path, res.data);
+      return { data: res.data };
+    },
+    (err) => {
+      // The server answered with an error (e.g. a deleted album): forget the copy.
+      if (!isNoAnswer(err)) dropCache(path);
+      throw err;
+    },
+  );
   const cached = readCache(path);
   if (cached === undefined) return fresh;
 
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     let done = false;
     const timer = window.setTimeout(() => {
       if (!done) {
@@ -61,12 +84,15 @@ const getWithFallback = <T = any>(path: string): Promise<{ data: T }> => {
           resolve(res);
         }
       },
-      () => {
-        if (!done) {
-          done = true;
-          window.clearTimeout(timer);
+      (err) => {
+        if (done) return;
+        done = true;
+        window.clearTimeout(timer);
+        if (isNoAnswer(err)) {
           // Server unreachable: show the saved copy instead of an empty page.
           resolve({ data: cached as T });
+        } else {
+          reject(err);
         }
       },
     );
