@@ -1,4 +1,4 @@
-import { useState, type ElementType } from "react";
+import { Suspense, useState, type ElementType } from "react";
 import { Link, useLocation, Outlet } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -117,7 +117,9 @@ const AdminLayout = () => {
 
         {/* Page content */}
         <main className="flex-1 p-8 lg:p-12 overflow-y-auto">
-          <Outlet />
+          <Suspense fallback={null}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

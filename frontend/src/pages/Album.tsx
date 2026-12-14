@@ -7,6 +7,7 @@ import NotFound from "./NotFound";
 import { ScrollReveal, StaggerReveal, fadeUp } from "@/components/animations";
 import { fetchPublicAlbumBySlug } from "@/lib/publicApi";
 import type { Album, Photo } from "@/types";
+import { optimizedImage, optimizedSrcSet, imgFallback } from "@/lib/image";
 
 const JustifiedImage = ({
   photo,
@@ -19,21 +20,28 @@ const JustifiedImage = ({
 }) => {
   const [ratio, setRatio] = useState(1.5);
 
+  // Same resized copy the <img> below shows, so the browser downloads it once.
+  const src = optimizedImage(photo.url, 1200);
+
   useEffect(() => {
     const img = new Image();
-    img.src = photo.url;
-    if (img.complete) {
+    img.onload = () => {
       if (img.naturalWidth && img.naturalHeight) {
         setRatio(img.naturalWidth / img.naturalHeight);
       }
-    } else {
-      img.onload = () => {
-        if (img.naturalWidth && img.naturalHeight) {
-          setRatio(img.naturalWidth / img.naturalHeight);
-        }
-      };
-    }
-  }, [photo.url]);
+    };
+    // If the resized copy can't be loaded, measure the original instead so
+    // the grid keeps each photo's real shape.
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = photo.url;
+    };
+    img.src = src;
+    return () => {
+      img.onload = null;
+      img.onerror = null;
+    };
+  }, [src, photo.url]);
 
   return (
     <motion.div
@@ -49,7 +57,8 @@ const JustifiedImage = ({
       whileHover={{ y: -4 }}
     >
       <motion.img
-        src={photo.url}
+        src={src}
+        onError={imgFallback(photo.url)}
         alt={photo.alt_text || `Photo ${index + 1}`}
         loading="lazy"
         className="w-full h-full object-cover"
@@ -74,17 +83,25 @@ const Album = () => {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    if (id) {
-      fetchPublicAlbumBySlug(id)
-        .then((res) => {
-          setAlbum(res.data);
-          setLoading(false);
-        })
-        .catch(() => {
-          setError(true);
-          setLoading(false);
-        });
-    }
+    if (!id) return;
+    // Ignore a late answer if the visitor has already moved to another album.
+    let cancelled = false;
+    setLoading(true);
+    setError(false);
+    fetchPublicAlbumBySlug(id)
+      .then((res) => {
+        if (cancelled) return;
+        setAlbum(res.data);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setError(true);
+        setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [id]);
 
   if (loading) {
@@ -106,7 +123,10 @@ const Album = () => {
       {/* Hero */}
       <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
         <motion.img
-          src={album.cover_image_url}
+          src={optimizedImage(album.cover_image_url, 1920)}
+          srcSet={optimizedSrcSet(album.cover_image_url, [828, 1080, 1920])}
+          sizes="100vw"
+          onError={imgFallback(album.cover_image_url)}
           alt={album.title}
           className="absolute inset-0 w-full h-full object-cover origin-center"
           width={1920}

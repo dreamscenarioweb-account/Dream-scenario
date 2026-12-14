@@ -4,6 +4,7 @@ import (
 	"context"
 	"log"
 	"os"
+	"time"
 
 	"github.com/gin-gonic/gin"
 
@@ -60,6 +61,11 @@ func main() {
 	publicCMSHandler := publicHandlers.NewCMSHandler(firebaseDB.Client)
 	publicContactHandler := publicHandlers.NewContactHandler(firebaseDB.Client)
 
+	// Short in-memory cache for public pages; cleared on any admin change.
+	publicCache := middleware.NewPublicCache(5 * time.Minute)
+	r.Use(publicCache.InvalidateOnAdminWrite())
+	cached := publicCache.Handler()
+
 	// -- API Routes --
 	api := r.Group("/api")
 	{
@@ -68,18 +74,18 @@ func main() {
 		api.POST("/quote-request", publicContactHandler.SubmitQuote)
 
 		// Public CMS
-		api.GET("/hero-slides", publicCMSHandler.GetHeroSlides)
-		api.GET("/testimonials", publicCMSHandler.GetTestimonials)
-		api.GET("/showcase", publicCMSHandler.GetShowcaseItems)
-		api.GET("/services", publicCMSHandler.GetServices)
-		api.GET("/settings", publicCMSHandler.GetSettings)
-		api.GET("/team-members", publicCMSHandler.GetTeamMembers)
-		api.GET("/blog-posts", publicCMSHandler.GetBlogPosts)
+		api.GET("/hero-slides", cached, publicCMSHandler.GetHeroSlides)
+		api.GET("/testimonials", cached, publicCMSHandler.GetTestimonials)
+		api.GET("/showcase", cached, publicCMSHandler.GetShowcaseItems)
+		api.GET("/services", cached, publicCMSHandler.GetServices)
+		api.GET("/settings", cached, publicCMSHandler.GetSettings)
+		api.GET("/team-members", cached, publicCMSHandler.GetTeamMembers)
+		api.GET("/blog-posts", cached, publicCMSHandler.GetBlogPosts)
 
 		// Public Albums
-		api.GET("/albums", publicAlbumsHandler.ListAlbums)
-		api.GET("/albums/:slug", publicAlbumsHandler.GetAlbumBySlug)
-		api.GET("/album-categories", publicAlbumsHandler.ListCategories)
+		api.GET("/albums", cached, publicAlbumsHandler.ListAlbums)
+		api.GET("/albums/:slug", cached, publicAlbumsHandler.GetAlbumBySlug)
+		api.GET("/album-categories", cached, publicAlbumsHandler.ListCategories)
 
 		// Admin Routes
 		admin := api.Group("/admin")

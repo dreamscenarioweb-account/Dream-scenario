@@ -1,0 +1,21 @@
+# Keeps the free Render backend from falling asleep.
+# Render's free plan sleeps after 15 minutes without visitors, and the next
+# visitor then waits up to a minute. This job visits the API every 5 minutes
+# so it stays awake. It is free for public GitHub repositories.
+# Note: GitHub pauses scheduled jobs in repositories with no commits for 60
+# days and sends an email; click "Enable workflow" in the Actions tab to resume.
+name: Keep backend awake
+
+on:
+  schedule:
+    # Every 5 minutes: GitHub sometimes starts scheduled jobs late.
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping the API
+        run: curl --silent --show-error --max-time 120 --retry 2 -o /dev/null -w "%{http_code} in %{time_total}s\n" https://dream-scenario.onrender.com/api/settings

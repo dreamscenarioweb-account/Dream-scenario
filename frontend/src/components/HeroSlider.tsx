@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { fetchPublicHeroSlides } from "@/lib/publicApi";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import type { HeroSlide } from "@/types";
+import { optimizedImage, optimizedSrcSet, imgFallback } from "@/lib/image";
 
 const FOCAL_POSITIONS: Record<string, string> = {
   "DtANYZmGmYiDKSdD5pLa": "center 75%",
@@ -87,7 +88,10 @@ const HeroSlider = () => {
           className="absolute inset-0"
         >
           <img
-            src={slides[current].image_url}
+            src={optimizedImage(slides[current].image_url, 1920)}
+            srcSet={optimizedSrcSet(slides[current].image_url, [828, 1080, 1920])}
+            sizes="100vw"
+            onError={imgFallback(slides[current].image_url)}
             alt={slides[current].alt_text || "Hero slide"}
             className="w-full h-full object-cover origin-center"
             width={1920}
