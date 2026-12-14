@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Instagram, Facebook, Youtube, Mail, Phone, MapPin } from "lucide-react";
-import { ScrollReveal, StaggerReveal, StaggerItem } from "./animations";
+import { StaggerReveal, StaggerItem } from "./animations";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { isRealUrl, mailtoHref, telHref } from "@/lib/contactLinks";
 
@@ -88,15 +88,15 @@ const Footer = () => {
           </StaggerItem>
         </StaggerReveal>
 
-        <ScrollReveal delay={0.3}>
-          <div className="border-t border-white/10 mt-12 pt-8 text-center">
-            <p className="font-body text-xs opacity-50">
-              &copy; {new Date().getFullYear()} {siteName}. All rights reserved.
-              <span className="mx-2">·</span>
-              <Link to="/privacy" className="hover:opacity-100 underline-offset-4 hover:underline">Privacy Policy</Link>
-            </p>
-          </div>
-        </ScrollReveal>
+        {/* Not wrapped in a scroll animation: at the very bottom of the page it could
+            never scroll far enough into view to trigger, so it stayed invisible. */}
+        <div className="border-t border-white/10 mt-12 pt-8 text-center">
+          <p className="font-body text-xs opacity-50">
+            &copy; {new Date().getFullYear()} {siteName}. All rights reserved.
+            <span className="mx-2">·</span>
+            <Link to="/privacy" className="hover:opacity-100 underline-offset-4 hover:underline">Privacy Policy</Link>
+          </p>
+        </div>
       </div>
     </footer>
   );
