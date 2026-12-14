@@ -51,11 +51,11 @@ const Services = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
         >
-          {/* Title letters gently close in, then the tagline rises */}
+          {/* Title gently settles into place, then the tagline rises */}
           <motion.h1
             className="font-display text-5xl md:text-7xl text-white drop-shadow-xl tracking-wide uppercase"
-            initial={{ letterSpacing: "0.3em", opacity: 0 }}
-            animate={{ letterSpacing: "0.025em", opacity: 1 }}
+            initial={{ opacity: 0, y: 24, scale: 1.06 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 1.6, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
           >
             Our Services
