@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { submitQuote } from "@/lib/publicApi";
 import TikTokIcon from "@/components/TikTokIcon";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
-import { isRealUrl, mailtoHref, telHref, whatsappHref } from "@/lib/contactLinks";
+import { socialHref, mailtoHref, telHref, whatsappHref } from "@/lib/contactLinks";
 import { optimizedImage, optimizedSrcSet, imgFallback } from "@/lib/image";
 
 const Contact = () => {
@@ -56,7 +56,9 @@ const Contact = () => {
     { url: getSetting("facebook_url"), label: "Facebook", Icon: Facebook },
     { url: getSetting("youtube_url"), label: "YouTube", Icon: Youtube },
     { url: getSetting("tiktok_url"), label: "TikTok", Icon: TikTokIcon },
-  ].filter((s) => isRealUrl(s.url));
+  ]
+    .map((s) => ({ ...s, url: socialHref(s.url) }))
+    .filter((s) => s.url);
   const whatsappUrl = whatsappHref(settings.contact_phone);
   const heroImage = settings.hero_image_contact || hero3;
 
