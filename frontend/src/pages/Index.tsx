@@ -62,7 +62,7 @@ const Index = () => {
               subtitle="With 8 years of experience in capturing celebrations across the globe, our team is here to make sure you have the best day of your life."
               titleClassName="uppercase !text-2xl md:!text-4xl"
             />
-            <StaggerReveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-16 mt-12">
+            <StaggerReveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-12 md:gap-y-16 mt-12">
               {[...services].sort((a, b) => a.display_order - b.display_order).slice(0, 3).map((s: Service) => (
                 <StaggerItem key={s.id || s.title}>
                   <HoverCard className="text-center flex flex-col items-center h-full max-w-sm mx-auto transition-transform duration-500 hover:scale-[1.02]">
@@ -75,7 +75,7 @@ const Index = () => {
                       {s.title}
                     </h3>
                     
-                    <p className="font-body text-xs md:text-sm text-muted-foreground leading-relaxed max-w-xs mb-6 flex-grow font-light">
+                    <p className={`font-body text-xs md:text-sm text-muted-foreground leading-relaxed max-w-xs mb-6 flex-grow font-light ${s.description ? "" : "hidden md:block"}`}>
                       {s.description}
                     </p>
                   </HoverCard>
@@ -232,7 +232,7 @@ const Index = () => {
 
       {/* Testimonials */}
       {testimonials.length > 0 && (
-        <section className="bg-[#232323] py-20 px-4 text-white">
+        <section className="bg-[#232323] py-14 md:py-20 px-4 text-white">
           <div className="container mx-auto">
             <SectionTitle
               title="What Others Have Experienced"
@@ -292,7 +292,7 @@ const Index = () => {
       )}
 
       {/* CTA */}
-      <section className="py-20 px-4 text-center overflow-hidden bg-[#434343]">
+      <section className="py-14 md:py-20 px-4 text-center overflow-hidden bg-[#434343]">
         <ScrollReveal>
           <h2 className="font-display text-2xl md:text-4xl text-white mb-4">
             Ready to Tell Your Story?
