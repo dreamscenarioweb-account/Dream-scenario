@@ -13,6 +13,7 @@ export const SETTING_DEFAULTS: Record<string, string> = {
   instagram_url: "https://www.instagram.com/dream.scenario__weddings?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==",
   facebook_url: "",
   youtube_url: "",
+  tiktok_url: "",
   about_title: "More Than a Photographer - A Storyteller",
   about_tagline: "Capturing the moments that take your breath away",
   about_description: "",

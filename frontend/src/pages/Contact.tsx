@@ -7,6 +7,7 @@ import { Mail, Phone, MapPin, Instagram, Facebook, Youtube, MessageCircle } from
 import hero3 from "@/assets/hero-3.jpg";
 import { useToast } from "@/hooks/use-toast";
 import { submitQuote } from "@/lib/publicApi";
+import TikTokIcon from "@/components/TikTokIcon";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { isRealUrl, mailtoHref, telHref, whatsappHref } from "@/lib/contactLinks";
 import { optimizedImage, optimizedSrcSet, imgFallback } from "@/lib/image";
@@ -54,6 +55,7 @@ const Contact = () => {
     { url: getSetting("instagram_url"), label: "Instagram", Icon: Instagram },
     { url: getSetting("facebook_url"), label: "Facebook", Icon: Facebook },
     { url: getSetting("youtube_url"), label: "YouTube", Icon: Youtube },
+    { url: getSetting("tiktok_url"), label: "TikTok", Icon: TikTokIcon },
   ].filter((s) => isRealUrl(s.url));
   const whatsappUrl = whatsappHref(settings.contact_phone);
   const heroImage = settings.hero_image_contact || hero3;
