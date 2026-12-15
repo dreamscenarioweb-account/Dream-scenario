@@ -14,11 +14,11 @@ import hero3 from "@/assets/hero-3.jpg";
 import { optimizedImage, imgFallback } from "@/lib/image";
 
 const Index = () => {
-  const { getSetting } = useSiteSettings();
+  const { getSetting, getImage } = useSiteSettings();
   const sloganTitle = getSetting("slogan_title");
   const sloganSubtitle = getSetting("slogan_subtitle");
   const sloganDescription = getSetting("slogan_description");
-  const sloganImageUrl = getSetting("slogan_image_url");
+  const sloganImageUrl = getImage("slogan_image_url", hero3);
 
   const [services, setServices] = useState<Service[]>([]);
   const [albums, setAlbums] = useState<Album[]>([]);
@@ -104,14 +104,22 @@ const Index = () => {
             <div className="md:col-span-5 relative z-10 mb-8 md:mb-0 flex items-center justify-center">
               <ScrollReveal className="w-full">
                 <div className="overflow-hidden rounded-sm shadow-xl">
-                  <motion.img
-                    src={optimizedImage(sloganImageUrl || hero3, 1080)}
-                    onError={imgFallback(sloganImageUrl || hero3)}
-                    alt={sloganTitle}
-                    className="w-full h-auto object-contain z-10"
-                    whileHover={{ scale: 1.05 }}
-                    transition={{ duration: 0.7 }}
-                  />
+                  {sloganImageUrl ? (
+                    <motion.img
+                      key={sloganImageUrl}
+                      src={optimizedImage(sloganImageUrl, 1080)}
+                      onError={imgFallback(sloganImageUrl)}
+                      alt={sloganTitle}
+                      className="w-full h-auto object-contain z-10"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      whileHover={{ scale: 1.05 }}
+                      transition={{ duration: 0.7 }}
+                    />
+                  ) : (
+                    // Keeps the space while the photo is loading, so the text beside it doesn't jump.
+                    <div className="w-full aspect-[4/5] bg-muted/40" />
+                  )}
                 </div>
               </ScrollReveal>
             </div>

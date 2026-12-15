@@ -5,28 +5,34 @@ import hero1 from "@/assets/hero-1.jpg";
 import { optimizedImage, optimizedSrcSet, imgFallback } from "@/lib/image";
 
 const Slogan = () => {
-  const { getSetting } = useSiteSettings();
+  const { getSetting, getImage } = useSiteSettings();
 
   const title = getSetting("slogan_title");
   const subtitle = getSetting("slogan_subtitle");
   const description = getSetting("slogan_description_full");
-  const imageUrl = getSetting("slogan_image_url") || hero1;
+  const imageUrl = getImage("slogan_image_url", hero1);
 
   return (
     <Layout>
       {/* Hero Banner */}
-      <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
-        <motion.img
-          src={optimizedImage(imageUrl, 1920)}
-          srcSet={optimizedSrcSet(imageUrl, [828, 1080, 1920])}
-          sizes="100vw"
-          onError={imgFallback(imageUrl)}
-          alt={title}
-          className="absolute inset-0 w-full h-full object-cover origin-center"
-          width={1920}
-          height={1080}
-          style={{ animation: "kenburns 15s ease-out forwards" }}
-        />
+      <section className="relative h-[60vh] flex items-center justify-center overflow-hidden bg-hero-overlay">
+        {imageUrl && (
+          <motion.img
+            key={imageUrl}
+            src={optimizedImage(imageUrl, 1920)}
+            srcSet={optimizedSrcSet(imageUrl, [828, 1080, 1920])}
+            sizes="100vw"
+            onError={imgFallback(imageUrl)}
+            alt={title}
+            className="absolute inset-0 w-full h-full object-cover origin-center"
+            width={1920}
+            height={1080}
+            style={{ animation: "kenburns 15s ease-out forwards" }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6 }}
+          />
+        )}
         <div className="absolute inset-0 bg-hero-overlay/40 backdrop-blur-sm" />
         <motion.div
           className="relative z-10 text-center px-4 max-w-4xl"

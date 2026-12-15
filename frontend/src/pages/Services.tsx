@@ -16,8 +16,8 @@ import { optimizedImage, optimizedSrcSet, imgFallback } from "@/lib/image";
 const Services = () => {
   const [servicesList, setServicesList] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
-  const { getSetting } = useSiteSettings();
-  const heroImage = getSetting("hero_image_services") || hero2;
+  const { getSetting, getImage } = useSiteSettings();
+  const heroImage = getImage("hero_image_services", hero2);
 
 
   useEffect(() => {
@@ -32,18 +32,24 @@ const Services = () => {
   return (
     <Layout>
       {/* Hero */}
-      <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
-        <motion.img
-          src={optimizedImage(heroImage, 1920)}
-          srcSet={optimizedSrcSet(heroImage, [828, 1080, 1920])}
-          sizes="100vw"
-          onError={imgFallback(heroImage)}
-          alt="Services"
-          className="absolute inset-0 w-full h-full object-cover origin-center"
-          width={1920}
-          height={1080}
-          style={{ animation: "kenburns 15s ease-out forwards" }}
-        />
+      <section className="relative h-[60vh] flex items-center justify-center overflow-hidden bg-hero-overlay">
+        {heroImage && (
+          <motion.img
+            key={heroImage}
+            src={optimizedImage(heroImage, 1920)}
+            srcSet={optimizedSrcSet(heroImage, [828, 1080, 1920])}
+            sizes="100vw"
+            onError={imgFallback(heroImage)}
+            alt="Services"
+            className="absolute inset-0 w-full h-full object-cover origin-center"
+            width={1920}
+            height={1080}
+            style={{ animation: "kenburns 15s ease-out forwards" }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6 }}
+          />
+        )}
         <div className="absolute inset-0 bg-hero-overlay/30 backdrop-blur-sm" />
         <motion.div
           className="relative z-10 text-center"

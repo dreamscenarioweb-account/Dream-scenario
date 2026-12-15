@@ -41,6 +41,7 @@ interface SiteSettingsContextType {
   settings: Record<string, string>;
   isLoaded: boolean;
   getSetting: (key: string) => string;
+  getImage: (key: string, fallback: string) => string;
   refreshSettings: () => Promise<void>;
 }
 
@@ -71,6 +72,9 @@ const SiteSettingsContext = createContext<SiteSettingsContextType | undefined>(u
 export const SiteSettingsProvider = ({ children }: { children: ReactNode }) => {
   const [settings, setSettings] = useState<Record<string, string>>(() => readCachedSettings());
   const [isLoaded, setIsLoaded] = useState(false);
+  // If the free server is asleep (it can take a minute to wake), stop waiting
+  // after a few seconds and show the sample photos instead of an empty banner.
+  const [waitedTooLong, setWaitedTooLong] = useState(false);
 
   const loadSettings = useCallback(async () => {
     try {
@@ -94,6 +98,11 @@ export const SiteSettingsProvider = ({ children }: { children: ReactNode }) => {
     void loadSettings();
   }, [loadSettings]);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => setWaitedTooLong(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const getSetting = (key: string): string => {
     const val = settings[key];
     if (val && val.trim()) {
@@ -103,8 +112,19 @@ export const SiteSettingsProvider = ({ children }: { children: ReactNode }) => {
     return isLoaded ? (SETTING_DEFAULTS[key] ?? "") : "";
   };
 
+  // Photo chosen in Admin, or the built-in sample photo once we know Admin has none.
+  // Returns "" while settings are still loading so the sample never flashes first.
+  const getImage = (key: string, fallback: string): string => {
+    const val = settings[key];
+    if (val && val.trim()) {
+      return val;
+    }
+
+    return isLoaded || waitedTooLong ? fallback : "";
+  };
+
   return (
-    <SiteSettingsContext.Provider value={{ settings, isLoaded, getSetting, refreshSettings: loadSettings }}>
+    <SiteSettingsContext.Provider value={{ settings, isLoaded, getSetting, getImage, refreshSettings: loadSettings }}>
       {children}
     </SiteSettingsContext.Provider>
   );
