@@ -5,7 +5,8 @@ import { Loader2 } from "lucide-react";
 import Layout from "@/components/Layout";
 import SectionTitle from "@/components/SectionTitle";
 import { ScrollReveal, StaggerReveal, StaggerItem, fadeLeft, fadeRight, AnimatedNumber } from "@/components/animations";
-import { fetchPublicTeamMembers, fetchPublicSettings } from "@/lib/publicApi";
+import { fetchPublicTeamMembers } from "@/lib/publicApi";
+import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import type { TeamMember } from "@/types";
 import hero1 from "@/assets/hero-1.jpg";
 import { Camera, Heart, Award, Globe } from "lucide-react";
@@ -13,18 +14,18 @@ import { optimizedImage, optimizedSrcSet, imgFallback } from "@/lib/image";
 
 const About = () => {
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
-  const [settings, setSettings] = useState<Record<string, string>>({});
+  // Same saved copy of Admin settings every other page uses, so the About hero
+  // shows the Admin photo straight away instead of the sample photo first.
+  const { settings, getImage } = useSiteSettings();
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([
-      fetchPublicTeamMembers().catch(() => ({ data: [] })),
-      fetchPublicSettings().catch(() => ({ data: {} })),
-    ]).then(([teamRes, settingsRes]) => {
-      if (Array.isArray(teamRes.data)) setTeamMembers(teamRes.data);
-      if (settingsRes.data && typeof settingsRes.data === "object") setSettings(settingsRes.data);
-      setLoading(false);
-    });
+    fetchPublicTeamMembers()
+      .catch(() => ({ data: [] }))
+      .then((teamRes) => {
+        if (Array.isArray(teamRes.data)) setTeamMembers(teamRes.data);
+        setLoading(false);
+      });
   }, []);
 
   const siteName = settings.site_name || "Our Studio";
@@ -33,7 +34,7 @@ const About = () => {
   const aboutDescription = settings.about_description || "";
   const aboutDescription2 = settings.about_description_2 || "";
   const aboutImageUrl = settings.about_image_url || "";
-  const heroImage = settings.hero_image_about || hero1;
+  const heroImage = getImage("hero_image_about", hero1);
   const statsWeddings = settings.stat_weddings || "500+";
   const statsHappyCouples = settings.stat_happy_couples || "500+";
   const statsYears = settings.stat_years || "8+";
@@ -49,18 +50,24 @@ const About = () => {
   return (
     <Layout>
       {/* Hero */}
-      <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
-        <motion.img
-          src={optimizedImage(heroImage, 1920)}
-          srcSet={optimizedSrcSet(heroImage, [828, 1080, 1920])}
-          sizes="100vw"
-          onError={imgFallback(heroImage)}
-          alt="About Us"
-          className="absolute inset-0 w-full h-full object-cover origin-center"
-          width={1920}
-          height={1080}
-          style={{ animation: "kenburns 15s ease-out forwards" }}
-        />
+      <section className="relative h-[60vh] flex items-center justify-center overflow-hidden bg-hero-overlay">
+        {heroImage && (
+          <motion.img
+            key={heroImage}
+            src={optimizedImage(heroImage, 1920)}
+            srcSet={optimizedSrcSet(heroImage, [828, 1080, 1920])}
+            sizes="100vw"
+            onError={imgFallback(heroImage)}
+            alt="About Us"
+            className="absolute inset-0 w-full h-full object-cover origin-center"
+            width={1920}
+            height={1080}
+            style={{ animation: "kenburns 15s ease-out forwards" }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6 }}
+          />
+        )}
         <div className="absolute inset-0 bg-hero-overlay/30 backdrop-blur-sm" />
         <motion.div
           className="relative z-10 text-center"
