@@ -3,7 +3,7 @@ import { Instagram, Facebook, Youtube, Mail, Phone, MapPin } from "lucide-react"
 import { StaggerReveal, StaggerItem } from "./animations";
 import TikTokIcon from "./TikTokIcon";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
-import { isRealUrl, mailtoHref, telHref } from "@/lib/contactLinks";
+import { socialHref, mailtoHref, telHref } from "@/lib/contactLinks";
 
 const Footer = () => {
   const { settings, getSetting } = useSiteSettings();
@@ -20,7 +20,9 @@ const Footer = () => {
     { url: facebookUrl, label: "Facebook", Icon: Facebook },
     { url: youtubeUrl, label: "YouTube", Icon: Youtube },
     { url: tiktokUrl, label: "TikTok", Icon: TikTokIcon },
-  ].filter((s) => isRealUrl(s.url));
+  ]
+    .map((s) => ({ ...s, url: socialHref(s.url) }))
+    .filter((s) => s.url);
   const contactItems = [
     { key: "email", Icon: Mail, value: contactEmail, href: mailtoHref(settings.contact_email) },
     { key: "phone", Icon: Phone, value: contactPhone, href: telHref(settings.contact_phone) },

@@ -1,9 +1,17 @@
 // Helpers for contact and social links, so a missing link is hidden instead of
 // showing an icon that goes nowhere.
 
-/** True when the value is a real web address (not empty and not a "#" placeholder). */
-export const isRealUrl = (url?: string): url is string =>
-  !!url && /^https?:\/\/\S+$/i.test(url.trim());
+/**
+ * Turns what an admin typed into a working web address, or "" when it isn't one.
+ * "www.tiktok.com/@name" and "tiktok.com/@name" get "https://" added;
+ * empty values and "#" placeholders give "".
+ */
+export const socialHref = (url?: string): string => {
+  const value = (url || "").trim();
+  if (/^https?:\/\/[^\s.]+\.\S+$/i.test(value)) return value;
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(value)) return `https://${value}`;
+  return "";
+};
 
 /** Phone number in international form without "+" or spaces, e.g. "070 401 5150" -> "94704015150" (Sri Lanka). */
 export const phoneDigits = (phone?: string): string => {
