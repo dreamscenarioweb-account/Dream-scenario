@@ -34,6 +34,7 @@ export const SETTING_DEFAULTS: Record<string, string> = {
   hero_image_about: "",
   hero_image_portfolio: "",
   hero_image_contact: "",
+  hero_image_tips: "",
 };
 
 interface SiteSettingsContextType {

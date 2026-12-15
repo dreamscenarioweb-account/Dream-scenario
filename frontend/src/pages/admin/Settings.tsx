@@ -42,6 +42,7 @@ const Settings = () => {
     hero_image_about: "",
     hero_image_portfolio: "",
     hero_image_contact: "",
+    hero_image_tips: "",
   });
   const [uploading, setUploading] = useState(false);
 
@@ -342,6 +343,26 @@ const Settings = () => {
                 </label>
                 {formData.hero_image_contact && (
                   <Button type="button" variant="ghost" size="sm" onClick={() => setFormData({ ...formData, hero_image_contact: "" })} className="text-red-500 text-xs hover:text-red-600 hover:bg-red-50">Remove</Button>
+                )}
+              </div>
+            </div>
+
+            {/* Tips Page Hero Image */}
+            <div className="space-y-2.5 font-body">
+              <Label className={labelClass}>Tips & Inspiration Page Hero Image</Label>
+              {formData.hero_image_tips && (
+                <div className="relative w-full h-48 rounded-lg overflow-hidden group border border-[hsl(215,20%,90%)] mb-2">
+                  <img src={formData.hero_image_tips} alt="Tips Hero Preview" className="w-full h-full object-cover" />
+                </div>
+              )}
+              <div className="flex items-center gap-3">
+                <input type="file" id="hero-image-tips" className="hidden" accept="image/*" onChange={(e) => handleImageUpload(e, "hero_image_tips")} />
+                <label htmlFor="hero-image-tips" className={`flex items-center gap-2 px-4 py-2 rounded-lg border border-[hsl(215,20%,90%)] cursor-pointer hover:bg-gray-50 transition-colors text-sm ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
+                  {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />}
+                  {uploading ? "Uploading..." : "Upload Tips Hero"}
+                </label>
+                {formData.hero_image_tips && (
+                  <Button type="button" variant="ghost" size="sm" onClick={() => setFormData({ ...formData, hero_image_tips: "" })} className="text-red-500 text-xs hover:text-red-600 hover:bg-red-50">Remove</Button>
                 )}
               </div>
             </div>
