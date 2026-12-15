@@ -16,8 +16,13 @@ const About = () => {
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
   // Same saved copy of Admin settings every other page uses, so the About hero
   // shows the Admin photo straight away instead of the sample photo first.
-  const { settings, getImage } = useSiteSettings();
+  const { settings, getImage, refreshSettings } = useSiteSettings();
   const [loading, setLoading] = useState(true);
+
+  // Fetch the latest Admin text/photos on each visit (the saved copy shows meanwhile).
+  useEffect(() => {
+    void refreshSettings();
+  }, [refreshSettings]);
 
   useEffect(() => {
     fetchPublicTeamMembers()
