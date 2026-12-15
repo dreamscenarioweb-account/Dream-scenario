@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Instagram, Facebook, Youtube, Mail, Phone, MapPin } from "lucide-react";
 import { StaggerReveal, StaggerItem } from "./animations";
+import TikTokIcon from "./TikTokIcon";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { isRealUrl, mailtoHref, telHref } from "@/lib/contactLinks";
 
@@ -13,10 +14,12 @@ const Footer = () => {
   const instagramUrl = getSetting("instagram_url");
   const facebookUrl = getSetting("facebook_url");
   const youtubeUrl = getSetting("youtube_url");
+  const tiktokUrl = getSetting("tiktok_url");
   const socialLinks = [
     { url: instagramUrl, label: "Instagram", Icon: Instagram },
     { url: facebookUrl, label: "Facebook", Icon: Facebook },
     { url: youtubeUrl, label: "YouTube", Icon: Youtube },
+    { url: tiktokUrl, label: "TikTok", Icon: TikTokIcon },
   ].filter((s) => isRealUrl(s.url));
   const contactItems = [
     { key: "email", Icon: Mail, value: contactEmail, href: mailtoHref(settings.contact_email) },

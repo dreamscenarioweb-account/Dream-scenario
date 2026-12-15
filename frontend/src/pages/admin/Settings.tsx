@@ -23,6 +23,7 @@ const Settings = () => {
     instagram_url: "",
     facebook_url: "",
     youtube_url: "",
+    tiktok_url: "",
     about_title: "",
     about_tagline: "",
     about_description: "",
@@ -360,6 +361,10 @@ const Settings = () => {
             <div className="space-y-2.5">
               <Label htmlFor="youtube_url" className={labelClass}>YouTube URL</Label>
               <Input id="youtube_url" placeholder="https://youtube.com/..." value={formData.youtube_url || ""} onChange={handleChange} className={inputClass} />
+            </div>
+            <div className="space-y-2.5">
+              <Label htmlFor="tiktok_url" className={labelClass}>TikTok URL</Label>
+              <Input id="tiktok_url" placeholder="https://tiktok.com/@..." value={formData.tiktok_url || ""} onChange={handleChange} className={inputClass} />
             </div>
             <p className="text-xs text-muted-foreground">Leave a link empty to hide that icon on the website.</p>
           </div>
