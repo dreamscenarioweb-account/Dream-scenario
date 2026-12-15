@@ -343,3 +343,11 @@
     }
   }
 }
+
+/* Phones: drop the carousel's extra bottom space so the gap above
+   "Featured Albums" matches the other section gaps (desktop unchanged). */
+@media (max-width: 767px) {
+  .showcase-track-container {
+    padding-bottom: 0;
+  }
+}

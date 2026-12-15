@@ -72,7 +72,7 @@ const Services = () => {
       </section>
 
       {/* Services Detail */}
-      <section className="py-20 px-4">
+      <section className="pt-20 pb-16 md:pb-10 px-4">
         <div className="container mx-auto">
           <SectionTitle title="What We Offer" subtitle="With 8 years of experience in capturing celebrations across the globe, we offer a range of photography services tailored to your needs." />
 
@@ -83,7 +83,7 @@ const Services = () => {
           ) : servicesList.length === 0 ? (
             <p className="text-center text-muted-foreground py-16 font-body">Services coming soon. Check back later!</p>
           ) : (
-            <StaggerReveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-16 mt-16">
+            <StaggerReveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-12 md:gap-y-16 mt-16">
               {[...servicesList].sort((a, b) => a.display_order - b.display_order).map((service: Service, i: number) => (
                 <StaggerItem key={service.id || service.title}>
                   <HoverCard className="text-center flex flex-col items-center h-full max-w-sm mx-auto transition-transform duration-500 hover:scale-[1.02]">
@@ -109,7 +109,7 @@ const Services = () => {
                       {service.title}
                     </h3>
                     
-                    <p className="font-body text-xs md:text-sm text-muted-foreground leading-relaxed max-w-xs mb-6 flex-grow font-light">
+                    <p className={`font-body text-xs md:text-sm text-muted-foreground leading-relaxed max-w-xs mb-6 flex-grow font-light ${service.description ? "" : "hidden md:block"}`}>
                       {service.description}
                     </p>
 
