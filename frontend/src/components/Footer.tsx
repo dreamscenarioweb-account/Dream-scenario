@@ -30,7 +30,7 @@ const Footer = () => {
         <StaggerReveal className="grid grid-cols-1 md:grid-cols-3 gap-12">
           {/* Brand */}
           <StaggerItem>
-            <h3 className="font-display text-3xl tracking-[0.15em] uppercase mb-4">
+            <h3 className="font-display text-2xl md:text-3xl tracking-[0.15em] uppercase mb-4">
               {siteName}
             </h3>
             <p className="font-body text-sm leading-relaxed opacity-70">
