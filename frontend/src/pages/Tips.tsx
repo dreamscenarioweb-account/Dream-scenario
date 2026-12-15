@@ -7,7 +7,8 @@ import SectionTitle from "@/components/SectionTitle";
 import { StaggerReveal, StaggerItem, HoverCard } from "@/components/animations";
 import { fetchPublicBlogPosts } from "@/lib/publicApi";
 import type { BlogPost } from "@/types";
-import { optimizedImage, imgFallback } from "@/lib/image";
+import { optimizedImage, optimizedSrcSet, imgFallback } from "@/lib/image";
+import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 
 const DEFAULTS = { content: "", is_active: true, created_at: "", display_order: 0 };
 
@@ -55,6 +56,7 @@ const SAMPLE_TIPS: BlogPost[] = [
 ];
 
 const Tips = () => {
+  const { getSetting } = useSiteSettings();
   const [blogPosts, setBlogPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -68,13 +70,17 @@ const Tips = () => {
   }, []);
 
   const displayPosts = blogPosts.length > 0 ? blogPosts : SAMPLE_TIPS;
+  const heroImage = getSetting("hero_image_tips") || hero5;
 
   return (
     <Layout>
       {/* Hero */}
       <section className="relative h-[60vh] flex items-center justify-center overflow-hidden">
         <motion.img
-          src={hero5}
+          src={optimizedImage(heroImage, 1920)}
+          srcSet={optimizedSrcSet(heroImage, [828, 1080, 1920])}
+          sizes="100vw"
+          onError={imgFallback(heroImage)}
           alt="Tips & Inspiration"
           className="absolute inset-0 w-full h-full object-cover origin-center"
           width={1920}
