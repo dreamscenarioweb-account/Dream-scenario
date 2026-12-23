@@ -147,7 +147,7 @@ const Header = () => {
               to="/contact"
               aria-label="Request a Quote"
               title="Request a Quote"
-              className="flex h-10 w-10 items-center justify-center bg-primary text-primary-foreground shadow-sm transition-transform duration-300 active:scale-95"
+              className="flex h-10 w-10 items-center justify-center text-black transition-transform duration-300 active:scale-95"
             >
               <FilePenLine size={18} strokeWidth={1.5} aria-hidden="true" />
             </Link>
