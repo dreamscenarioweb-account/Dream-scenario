@@ -9,21 +9,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
-import * as LucideIcons from "lucide-react";
 import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
 import { customIconsMap } from "@/components/CustomIcons";
+import ServiceIcon from "@/components/ServiceIcon";
 
 const DynamicIcon = ({ name, className, strokeWidth = 2, size = 20 }: { name: string; className?: string; strokeWidth?: number; size?: number }) => {
   const CustomIconComponent = customIconsMap[name];
   if (CustomIconComponent) {
     return <CustomIconComponent className={className} size={size} />;
   }
-  const IconComponent = (LucideIcons as any)[name];
-  if (!IconComponent) {
-    return <LucideIcons.Briefcase className={className} strokeWidth={strokeWidth} size={size} />;
-  }
-  return <IconComponent className={className} strokeWidth={strokeWidth} size={size} />;
+  // Loads only the icon that was picked. Importing the whole icon library here
+  // made every visitor's browser download about 1,500 icon files.
+  return <ServiceIcon name={name} className={className} strokeWidth={strokeWidth} size={size} />;
 };
 
 const CURATED_ICONS = [
