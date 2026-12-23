@@ -98,7 +98,11 @@ const HeroSlider = () => {
             srcSet={optimizedSrcSet(slides[current].image_url, [828, 1080, 1920])}
             sizes="100vw"
             onLoad={hideSiteLoader}
-            onError={imgFallback(slides[current].image_url)}
+            onError={(e) => {
+              // The original photo failed too: don't keep the page hidden for it.
+              if (e.currentTarget.dataset.fallback) hideSiteLoader();
+              imgFallback(slides[current].image_url)(e);
+            }}
             alt={slides[current].alt_text || "Hero slide"}
             className="w-full h-full object-cover origin-center"
             width={1920}

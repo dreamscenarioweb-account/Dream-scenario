@@ -54,9 +54,11 @@
   <script>
     (function () {
       var MIN_MS = 800;   // long enough to be seen, so it never just flickers
-      var MAX_MS = 8000;  // never keep a visitor waiting behind it longer than this
+      // Never keep a visitor waiting behind it longer than this, e.g. while the server
+      // wakes up. Home gets longer because it waits for its first big photo.
+      var MAX_MS = location.pathname === "/" ? 8000 : 4000;
       var loader = document.getElementById("site-loader");
-      if (/^\/admin(\/|$)/.test(location.pathname)) { loader.remove(); return; }
+      if (/^\/admin(\/|$)/i.test(location.pathname)) { loader.remove(); return; }
 
       // If a different logo is uploaded in Admin later, use that one instead
       // (remembered from the visitor's last visit).
