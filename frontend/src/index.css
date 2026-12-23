@@ -351,3 +351,10 @@
     padding-bottom: 0;
   }
 }
+
+/* Soft charcoal circle behind the service icons, with a faint diagonal light like
+   the loading screen. */
+.service-badge {
+  border-radius: 50%;
+  background: linear-gradient(to bottom right, #3a3a3a 10%, #575757 50%, #3a3a3a 90%);
+}
