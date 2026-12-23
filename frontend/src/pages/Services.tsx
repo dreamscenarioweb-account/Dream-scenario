@@ -96,7 +96,7 @@ const Services = () => {
                     {/* Circle Icon Container */}
                     {/* Icon circle pops in when scrolled into view; icon sways on hover */}
                     <motion.div
-                      className="w-24 h-24 bg-[hsl(206,21%,63%)] hover:bg-[hsl(206,21%,58%)] rounded-full flex items-center justify-center mb-6 text-white shadow-md transition-colors duration-500"
+                      className="service-badge w-24 h-24 flex items-center justify-center mb-6 text-white"
                       initial={{ scale: 0.6, opacity: 0, rotate: -20 }}
                       whileInView={{ scale: 1, opacity: 1, rotate: 0 }}
                       viewport={{ once: true, margin: "-60px" }}
@@ -107,7 +107,7 @@ const Services = () => {
                         whileHover={{ rotate: [0, -10, 10, -6, 0] }}
                         transition={{ duration: 0.8 }}
                       >
-                        <ServiceIcon name={service.icon_name} className="w-16 h-16" strokeWidth={0.5} size={64} />
+                        <ServiceIcon name={service.icon_name} className="w-[58px] h-[58px]" strokeWidth={0.56} size={58} />
                       </motion.span>
                     </motion.div>
 

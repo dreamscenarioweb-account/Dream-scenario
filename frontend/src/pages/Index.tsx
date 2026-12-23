@@ -62,22 +62,27 @@ const Index = () => {
               subtitle="With 8 years of experience in capturing celebrations across the globe, our team is here to make sure you have the best day of your life."
               titleClassName="uppercase !text-2xl md:!text-4xl"
             />
-            <StaggerReveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-12 md:gap-y-16 mt-12">
+            <StaggerReveal className="grid grid-cols-1 md:grid-cols-3 mt-12 max-w-5xl mx-auto">
               {[...services].sort((a, b) => a.display_order - b.display_order).slice(0, 3).map((s: Service) => (
-                <StaggerItem key={s.id || s.title}>
-                  <HoverCard className="text-center flex flex-col items-center h-full max-w-sm mx-auto transition-transform duration-500 hover:scale-[1.02]">
-                    {/* Circle Icon Container */}
-                    <div className="w-24 h-24 bg-[hsl(206,21%,63%)] hover:bg-[hsl(206,21%,58%)] rounded-full flex items-center justify-center mb-6 text-white shadow-md transition-colors duration-500">
-                      <ServiceIcon name={s.icon_name} className="w-16 h-16" strokeWidth={0.5} size={64} />
+                // A fine line separates the services: across on phones, upright on wider screens
+                <StaggerItem
+                  key={s.id || s.title}
+                  className="relative py-9 md:py-2 md:px-6 before:absolute before:bg-border before:left-1/2 before:top-0 before:h-px before:w-12 before:-translate-x-1/2 md:before:left-0 md:before:h-full md:before:w-px md:before:translate-x-0 first:before:hidden first:pt-0 md:first:pt-2"
+                >
+                  <HoverCard className="text-center flex flex-col items-center h-full max-w-sm mx-auto">
+                    <div className="service-badge w-24 h-24 flex items-center justify-center mb-6 text-white">
+                      <ServiceIcon name={s.icon_name} className="w-[58px] h-[58px]" strokeWidth={0.56} size={58} />
                     </div>
 
-                    <h3 className="font-display text-lg tracking-[0.2em] uppercase text-primary mb-3">
+                    <h3 className="font-display text-lg tracking-[0.15em] lg:tracking-[0.2em] uppercase text-primary">
                       {s.title}
                     </h3>
-                    
-                    <p className={`font-body text-xs md:text-sm text-muted-foreground leading-relaxed max-w-xs mb-6 flex-grow font-light ${s.description ? "" : "hidden md:block"}`}>
-                      {s.description}
-                    </p>
+
+                    {s.description && (
+                      <p className="font-body text-xs md:text-sm text-muted-foreground leading-relaxed max-w-xs mt-3 font-light">
+                        {s.description}
+                      </p>
+                    )}
                   </HoverCard>
                 </StaggerItem>
               ))}

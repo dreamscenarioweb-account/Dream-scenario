@@ -17,7 +17,7 @@ import ServiceIcon from "@/components/ServiceIcon";
 const DynamicIcon = ({ name, className, strokeWidth = 2, size = 20 }: { name: string; className?: string; strokeWidth?: number; size?: number }) => {
   const CustomIconComponent = customIconsMap[name];
   if (CustomIconComponent) {
-    return <CustomIconComponent className={className} size={size} />;
+    return <CustomIconComponent className={className} strokeWidth={strokeWidth} size={size} />;
   }
   // Loads only the icon that was picked. Importing the whole icon library here
   // made every visitor's browser download about 1,500 icon files.
@@ -25,12 +25,12 @@ const DynamicIcon = ({ name, className, strokeWidth = 2, size = 20 }: { name: st
 };
 
 const CURATED_ICONS = [
-  { name: "Weddings", label: "Weddings (Hearts/Flutes)" },
+  { name: "Weddings", label: "Weddings (Bouquet)" },
   { name: "Engagements", label: "Engagements (Diamond Ring)" },
-  { name: "CasualShoots", label: "Casual Shoots (SLR Camera)" },
-  { name: "Homecomings", label: "Homecomings (Floral Arch)" },
-  { name: "Cinematography", label: "Cinematography (Film Camera)" },
-  { name: "Photobooths", label: "Photobooths (Heart Balloons)" },
+  { name: "CasualShoots", label: "Casual Shoots (Camera)" },
+  { name: "Homecomings", label: "Homecomings (House)" },
+  { name: "Cinematography", label: "Cinematography (Clapperboard)" },
+  { name: "Photobooths", label: "Photobooths (Photo Strip)" },
   { name: "Sparkles", label: "Sparkles" },
   { name: "Flower", label: "Flower" },
   { name: "GlassWater", label: "Glass" },
@@ -191,7 +191,7 @@ const Services = () => {
                             : "bg-white text-gray-600 border-gray-200 hover:border-black"
                         }`}
                       >
-                        <DynamicIcon name={ico.name} className="w-5 h-5" strokeWidth={1.2} size={20} />
+                        <DynamicIcon name={ico.name} className="w-7 h-7" strokeWidth={1.2} size={28} />
                         <span className="text-[8px] mt-1 truncate max-w-full">{ico.name}</span>
                       </button>
                     );
@@ -263,8 +263,8 @@ const Services = () => {
                 services.sort((a: Service, b: Service) => a.display_order - b.display_order).map((item: Service) => (
                   <TableRow key={item.id} className="hover:bg-[hsl(0,0%,99%)]">
                     <TableCell>
-                      <div className="w-12 h-12 rounded-full bg-[hsl(206,21%,63%)] flex items-center justify-center text-white shadow-sm">
-                        <DynamicIcon name={item.icon_name} className="w-6 h-6" strokeWidth={1.2} size={24} />
+                      <div className="service-badge w-12 h-12 flex items-center justify-center text-white shadow-sm">
+                        <DynamicIcon name={item.icon_name} className="w-8 h-8" strokeWidth={1.2} size={32} />
                       </div>
                     </TableCell>
                     <TableCell className="font-medium text-black">{item.title}</TableCell>
