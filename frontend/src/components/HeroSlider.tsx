@@ -1,6 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
+import { flushSync } from "react-dom";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { fetchPublicHeroSlides } from "@/lib/publicApi";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import type { HeroSlide } from "@/types";
@@ -23,11 +25,12 @@ const getFocalPosition = (slide: HeroSlide | null) => {
   return "bottom";
 };
 
-const imageVariants = {
-  enter: { opacity: 0 },
-  center: { opacity: 1 },
-  exit: { opacity: 0 },
-};
+const AUTO_MS = 2000; // each photo stays this long
+const FADE_MS = 700; // must stay well below AUTO_MS
+const SETTLE_MS = 260; // photo gliding into place after the finger lifts
+
+/** The neighbouring photo being pulled in by the finger. side: 1 = from the right, -1 = from the left. */
+type Peek = { index: number; side: 1 | -1 };
 
 const HeroSlider = () => {
   const { getSetting } = useSiteSettings();
@@ -35,6 +38,14 @@ const HeroSlider = () => {
   const [current, setCurrent] = useState(0);
   const [slides, setSlides] = useState<HeroSlide[]>([]);
   const [loading, setLoading] = useState(true);
+  const [outgoing, setOutgoing] = useState<number | null>(null);
+  const [ready, setReady] = useState<Record<string, boolean>>({});
+  const [fade, setFade] = useState(true);
+  const [touching, setTouching] = useState(false);
+  const [peek, setPeek] = useState<Peek | null>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: number; x: number; time: number; dx: number } | null>(null);
+  const settleTimer = useRef<number>();
 
   useEffect(() => {
     fetchPublicHeroSlides()
@@ -50,16 +61,97 @@ const HeroSlider = () => {
     if (!loading && slides.length === 0) hideSiteLoader();
   }, [loading, slides.length]);
 
-  useEffect(() => {
-    if (slides.length <= 1) return;
-    const timer = setInterval(() => {
-      setCurrent((prev) => (prev + 1) % slides.length);
-    }, 8000);
-    return () => clearInterval(timer);
-  }, [slides.length]);
+  const count = slides.length;
+  const wrap = (i: number) => (i + count) % count;
 
-  const prev = () => setCurrent((c) => (c - 1 + slides.length) % slides.length);
-  const next = () => setCurrent((c) => (c + 1) % slides.length);
+  const goTo = (index: number) => {
+    if (index === current || drag.current || settleTimer.current) return;
+    setFade(true);
+    setOutgoing(current);
+    setCurrent(index);
+  };
+  const prev = () => goTo(wrap(current - 1));
+  const next = () => goTo(wrap(current + 1));
+
+  // Change photo by itself. The wait restarts after every change or swipe, and
+  // holds while a finger is on the photo or the next photo is still downloading.
+  const nextReady = count > 1 && !!ready[slides[(current + 1) % count].id];
+  useEffect(() => {
+    if (!nextReady || touching || !ready[slides[current].id]) return;
+    const timer = setTimeout(() => {
+      setFade(true);
+      setOutgoing(current);
+      setCurrent((current + 1) % count);
+    }, AUTO_MS);
+    return () => clearTimeout(timer);
+  }, [current, count, nextReady, touching, ready, slides]);
+
+  useEffect(() => () => clearTimeout(settleTimer.current), []);
+
+  // The track is moved directly (not through state) so it keeps up with the finger.
+  const moveTrack = (transform: string, animate = false) => {
+    const track = trackRef.current;
+    if (!track) return;
+    track.style.transition = animate ? `transform ${SETTLE_MS}ms ease-out` : "none";
+    track.style.transform = transform;
+  };
+
+  const onPointerDown = (e: ReactPointerEvent) => {
+    if (count < 2 || e.pointerType !== "touch" || drag.current || settleTimer.current) return;
+    drag.current = { id: e.pointerId, x: e.clientX, time: e.timeStamp, dx: 0 };
+    setTouching(true);
+  };
+
+  const onPointerMove = (e: ReactPointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    d.dx = e.clientX - d.x;
+    if (!peek && Math.abs(d.dx) < 6) return; // a tap, not a swipe
+    const side = d.dx < 0 ? 1 : -1;
+    if (peek?.side !== side) {
+      setFade(false);
+      // Render now: a fast flick can lift the finger before React would get to it.
+      flushSync(() => setPeek({ index: wrap(current + side), side }));
+    }
+    moveTrack(`translateX(${d.dx}px)`);
+  };
+
+  const endDrag = (e: ReactPointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    drag.current = null;
+    if (!peek) {
+      setTouching(false);
+      return;
+    }
+    const width = trackRef.current?.offsetWidth ?? 1;
+    const distance = Math.abs(d.dx);
+    const quickFlick = distance > 30 && distance / Math.max(e.timeStamp - d.time, 1) > 0.3;
+    // "pointercancel" means the browser took over (page scroll or pinch zoom).
+    const change = e.type === "pointerup" && (quickFlick || distance > width * 0.25);
+
+    moveTrack(change ? `translateX(${-peek.side * 100}%)` : "translateX(0)", true);
+    settleTimer.current = window.setTimeout(() => {
+      settleTimer.current = undefined;
+      // Swap photos and put the track back in the same frame, so nothing flickers.
+      flushSync(() => {
+        if (change) {
+          setOutgoing(null);
+          setCurrent(peek.index);
+        }
+        setPeek(null);
+        setTouching(false);
+      });
+      moveTrack("none");
+    }, SETTLE_MS);
+  };
+
+  // Download the first photo on its own, then the ones either side of it.
+  const shouldLoad = (i: number) =>
+    i === current ||
+    i === outgoing ||
+    ready[slides[i].id] ||
+    (ready[slides[current].id] && (i === wrap(current + 1) || i === wrap(current - 1)));
 
   if (loading) {
     return (
@@ -82,48 +174,71 @@ const HeroSlider = () => {
   }
 
   return (
-    <section className="relative h-[60vh] md:h-[100vh] overflow-hidden">
-      <AnimatePresence initial={false} mode="popLayout">
-        <motion.div
-          key={current}
-          variants={imageVariants}
-          initial="enter"
-          animate="center"
-          exit="exit"
-          transition={{ duration: 1.5, ease: [0.25, 0.46, 0.45, 0.94] }}
-          className="absolute inset-0"
-        >
-          <img
-            src={optimizedImage(slides[current].image_url, 1920)}
-            srcSet={optimizedSrcSet(slides[current].image_url, [828, 1080, 1920])}
-            sizes="100vw"
-            onLoad={hideSiteLoader}
-            onError={(e) => {
-              // The original photo failed too: don't keep the page hidden for it.
-              if (e.currentTarget.dataset.fallback) hideSiteLoader();
-              imgFallback(slides[current].image_url)(e);
-            }}
-            alt={slides[current].alt_text || "Hero slide"}
-            className="w-full h-full object-cover origin-center"
-            width={1920}
-            height={1080}
-            fetchPriority="high"
-            style={{
-              animation: "luxury-zoom 8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards",
-              objectPosition: getFocalPosition(slides[current]),
-            }}
-          />
-          <div className="absolute inset-0 bg-hero-overlay/30" />
-        </motion.div>
-      </AnimatePresence>
-
-
+    <section
+      className="relative h-[60vh] md:h-[100vh] overflow-hidden bg-[hsl(220,30%,12%)]"
+      style={{ touchAction: "pan-y pinch-zoom" }}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+    >
+      <div ref={trackRef} className="absolute inset-0">
+        {slides.map((slide, i) => {
+          if (!shouldLoad(i)) return null;
+          const isPeek = peek?.index === i;
+          const visible = i === current || isPeek;
+          return (
+            <div
+              key={slide.id}
+              className="absolute inset-0"
+              aria-hidden={i !== current}
+              style={{
+                opacity: visible ? 1 : 0,
+                transform: isPeek ? `translateX(${peek.side * 100}%)` : undefined,
+                transition: fade ? `opacity ${FADE_MS}ms ease-in-out` : "none",
+              }}
+            >
+              <img
+                src={optimizedImage(slide.image_url, 1920)}
+                srcSet={optimizedSrcSet(slide.image_url, [828, 1080, 1920])}
+                sizes="100vw"
+                onLoad={() => {
+                  hideSiteLoader();
+                  setReady((r) => ({ ...r, [slide.id]: true }));
+                }}
+                onError={(e) => {
+                  // The original photo failed too: don't keep the page hidden or the slider stuck for it.
+                  if (e.currentTarget.dataset.fallback) {
+                    hideSiteLoader();
+                    setReady((r) => ({ ...r, [slide.id]: true }));
+                  }
+                  imgFallback(slide.image_url)(e);
+                }}
+                alt={slide.alt_text || "Hero slide"}
+                className="w-full h-full object-cover origin-center select-none"
+                draggable={false}
+                width={1920}
+                height={1080}
+                fetchPriority={i === current ? "high" : "auto"}
+                style={{
+                  animation:
+                    i === current || i === outgoing
+                      ? "luxury-zoom 8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards"
+                      : undefined,
+                  objectPosition: getFocalPosition(slide),
+                }}
+              />
+              <div className="absolute inset-0 bg-hero-overlay/30" />
+            </div>
+          );
+        })}
+      </div>
 
       {slides.length > 1 && (
         <>
           <motion.button
             onClick={prev}
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-10 text-primary-foreground/70 hover:text-primary-foreground transition-colors"
+            className="absolute left-4 inset-y-0 my-auto h-10 z-10 text-primary-foreground/70 hover:text-primary-foreground transition-colors"
             aria-label="Previous slide"
             whileHover={{ x: -4, scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
@@ -132,7 +247,7 @@ const HeroSlider = () => {
           </motion.button>
           <motion.button
             onClick={next}
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-10 text-primary-foreground/70 hover:text-primary-foreground transition-colors"
+            className="absolute right-4 inset-y-0 my-auto h-10 z-10 text-primary-foreground/70 hover:text-primary-foreground transition-colors"
             aria-label="Next slide"
             whileHover={{ x: 4, scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
@@ -146,7 +261,7 @@ const HeroSlider = () => {
         {slides.map((_: HeroSlide, i: number) => (
           <button
             key={i}
-            onClick={() => setCurrent(i)}
+            onClick={() => goTo(i)}
             className="relative h-2 transition-all"
             style={{ width: i === current ? 24 : 8 }}
             aria-label={`Slide ${i + 1}`}
