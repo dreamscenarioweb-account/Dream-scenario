@@ -109,8 +109,8 @@ const Tips = () => {
       <section className="py-20 px-4">
         <div className="container mx-auto max-w-5xl">
           <SectionTitle
-            title="Wedding Inspiration & Tips"
-            subtitle="Wedding Planning Tips to better organise your wedding & make your wedding unforgettable!"
+            title="Tips for Your Big Day"
+            subtitle="Simple advice from our years behind the camera."
           />
 
           {loading ? (
