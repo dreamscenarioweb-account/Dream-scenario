@@ -73,7 +73,7 @@ const About = () => {
             transition={{ duration: 0.6 }}
           />
         )}
-        <div className="absolute inset-0 bg-hero-overlay/30 backdrop-blur-sm" />
+        <div className="absolute inset-0 bg-hero-overlay/30 backdrop-blur-[2px]" />
         <motion.div
           className="relative z-10 text-center"
           initial={{ opacity: 0, y: 30 }}
