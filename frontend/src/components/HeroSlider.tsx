@@ -97,7 +97,7 @@ const HeroSlider = () => {
   };
 
   const onPointerDown = (e: ReactPointerEvent) => {
-    if (count < 2 || e.pointerType === "mouse" || drag.current || settleTimer.current) return;
+    if (count < 2 || e.pointerType !== "touch" || drag.current || settleTimer.current) return;
     drag.current = { id: e.pointerId, x: e.clientX, time: e.timeStamp, dx: 0 };
     setTouching(true);
   };
@@ -110,7 +110,8 @@ const HeroSlider = () => {
     const side = d.dx < 0 ? 1 : -1;
     if (peek?.side !== side) {
       setFade(false);
-      setPeek({ index: wrap(current + side), side });
+      // Render now: a fast flick can lift the finger before React would get to it.
+      flushSync(() => setPeek({ index: wrap(current + side), side }));
     }
     moveTrack(`translateX(${d.dx}px)`);
   };
