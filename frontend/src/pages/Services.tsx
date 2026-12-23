@@ -80,7 +80,7 @@ const Services = () => {
       {/* Services Detail */}
       <section className="pt-20 pb-16 md:pb-10 px-4">
         <div className="container mx-auto">
-          <SectionTitle title="What We Offer" subtitle="With 8 years of experience in capturing celebrations across the globe, we offer a range of photography services tailored to your needs." />
+          <SectionTitle title="What We Offer" subtitle="Over the past 6 years, we have photographed more than 800 weddings, pre-shoots, engagements and homecomings across Sri Lanka." />
 
           {loading ? (
             <div className="flex justify-center py-16">

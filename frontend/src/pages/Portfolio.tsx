@@ -74,7 +74,7 @@ const Portfolio = () => {
           transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
         >
           <h1 className="font-display text-5xl md:text-7xl text-white drop-shadow-xl tracking-wide uppercase">Portfolio</h1>
-          <p className="font-body text-sm md:text-base text-white/90 tracking-[0.3em] uppercase mt-6">OUR AMAZING WORK</p>
+          <p className="font-body text-sm md:text-base text-white/90 tracking-[0.3em] uppercase mt-6">OUR WORK</p>
         </motion.div>
       </section>
 
@@ -82,8 +82,8 @@ const Portfolio = () => {
       <section className="py-20 px-4">
         <div className="container mx-auto">
           <SectionTitle
-            title="Our Amazing Work"
-            subtitle="We want to capture the way your relationship feels, the way your hands touch and faces meet."
+            title="Our Work"
+            subtitle="Real couples, soft light and honest moments from across Sri Lanka."
           />
 
           {loading ? (

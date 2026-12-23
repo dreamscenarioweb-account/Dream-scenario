@@ -59,7 +59,7 @@ const Index = () => {
           <div className="container mx-auto">
             <SectionTitle
               title="Our Services"
-              subtitle="With 8 years of experience in capturing celebrations across the globe, our team is here to make sure you have the best day of your life."
+              subtitle="From the first smile to the last hug, we photograph your day in a light, natural and timeless way, so every picture feels true to you."
               titleClassName="uppercase !text-2xl md:!text-4xl"
             />
             <StaggerReveal className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-12 md:gap-y-16 mt-12">
@@ -196,7 +196,7 @@ const Index = () => {
           <div className="container mx-auto">
             <SectionTitle
               title="Featured Albums"
-              subtitle="Throughout the years we have had the opportunity to photograph many wonderful couples."
+              subtitle="A few of the couples who chose us."
               titleClassName="uppercase !text-2xl md:!text-4xl"
             />
             <StaggerReveal className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -243,8 +243,8 @@ const Index = () => {
         <section className="bg-[#232323] py-14 md:py-20 px-4 text-white">
           <div className="container mx-auto">
             <SectionTitle
-              title="What Others Have Experienced"
-              subtitle="You deserve the absolute best. That's why we want to make sure we are the right choice for you."
+              title="Kind Words From Our Couples"
+              subtitle="See what our couples say about working with us."
               light={true}
               titleClassName="!text-2xl md:!text-4xl !text-white"
             />
@@ -281,8 +281,8 @@ const Index = () => {
         <section className="py-20 px-4">
           <div className="container mx-auto">
             <SectionTitle
-              title="Wedding Inspiration & Tips"
-              subtitle="Wedding Planning Tips to better organise your wedding & make your wedding unforgettable!"
+              title="Tips for Your Big Day"
+              subtitle="Simple advice from our years behind the camera."
             />
             <StaggerReveal className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {tips.map((tip: BlogPost) => (
