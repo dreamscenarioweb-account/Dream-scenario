@@ -3,6 +3,8 @@ import { useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import Header from "./Header";
 import Footer from "./Footer";
+import { useSiteSettings } from "@/contexts/SiteSettingsContext";
+import { hideSiteLoader } from "@/lib/siteLoader";
 
 const MainContent = forwardRef<HTMLElement, { children: ReactNode }>(
   ({ children }, ref) => (
@@ -38,6 +40,12 @@ const pageTitleFor = (pathname: string, title?: string) => {
 
 const Layout = ({ children, title }: { children: ReactNode; title?: string }) => {
   const { pathname } = useLocation();
+  const { isLoaded } = useSiteSettings();
+
+  // Home waits for its first big photo instead (see HeroSlider).
+  useEffect(() => {
+    if (isLoaded && pathname !== "/") hideSiteLoader();
+  }, [isLoaded, pathname]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
