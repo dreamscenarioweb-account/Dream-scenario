@@ -147,9 +147,9 @@ const Header = () => {
               to="/contact"
               aria-label="Request a Quote"
               title="Request a Quote"
-              className="flex h-10 w-10 items-center justify-center text-black transition-transform duration-300 active:scale-95"
+              className="flex h-10 w-10 items-center justify-center text-primary transition-transform duration-300 active:scale-95"
             >
-              <FilePenLine size={18} strokeWidth={1.5} aria-hidden="true" />
+              <FilePenLine size={22} strokeWidth={1.5} aria-hidden="true" />
             </Link>
             <motion.button
               onClick={() => setMobileOpen(true)}
